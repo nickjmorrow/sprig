@@ -50,9 +50,7 @@ def as_utc_iso(timestamp: str | None) -> str | None:
     return datetime.fromisoformat(timestamp).isoformat(timespec="milliseconds")
 
 
-def import_reader(
-    store: Store, token: str, http: httpx.Client, *, sleep: Callable[[float], None] = time.sleep
-) -> Counter:
+def import_reader(store: Store, token: str, http: httpx.Client, *, sleep: Callable[[float], None] = time.sleep) -> Counter:
     counts = Counter()
     for location in READER_LOCATIONS:
         for documents in reader_pages(location, token, http, sleep):

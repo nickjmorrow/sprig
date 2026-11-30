@@ -57,7 +57,6 @@ struct MacRootView: View {
         .padding(12)
     }
 
-    @ViewBuilder
     private var detail: some View {
         ZStack {
             Theme.bg.ignoresSafeArea()

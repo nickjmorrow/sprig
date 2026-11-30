@@ -82,13 +82,19 @@ class ClaudeCodeTagger:
         if not binary:
             raise RuntimeError("Claude Code isn't installed")
         cmd = [
-            binary, "-p",
-            "--output-format", "json",
-            "--model", "haiku",
-            "--json-schema", json.dumps(topic_schema(topics)),
-            "--tools", "",
+            binary,
+            "-p",
+            "--output-format",
+            "json",
+            "--model",
+            "haiku",
+            "--json-schema",
+            json.dumps(topic_schema(topics)),
+            "--tools",
+            "",
             "--strict-mcp-config",
-            "--setting-sources", "project",
+            "--setting-sources",
+            "project",
             "--no-session-persistence",
         ]
         env = {"PATH": "/opt/homebrew/bin:/usr/bin:/bin", "HOME": str(Path.home()), "USER": os.environ.get("USER", "")}

@@ -159,7 +159,7 @@ public final class LocalStore: Sendable {
 
     // MARK: Sync bookkeeping
 
-    private func value<T: Codable>(_ key: String, as type: T.Type) throws -> T? {
+    private func value<T: Codable>(_ key: String, as _: T.Type) throws -> T? {
         try db.read { db in
             guard let text = try String.fetchOne(db, sql: "SELECT value FROM kv WHERE key = ?", arguments: [key]) else { return nil }
             return try JSONDecoder().decode(T.self, from: Data(text.utf8))

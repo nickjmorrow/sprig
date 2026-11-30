@@ -28,9 +28,8 @@ import Testing
     #expect(try app.pendingShares().map(\.url) == ["https://example.com/a"])
 }
 
-// In SyncTests' serialized suite: these share StubProtocol's handler.
+/// In SyncTests' serialized suite: these share StubProtocol's handler.
 extension SyncTests {
-
     @Test func rejectedPatchIsDroppedAndThePullStillRuns() async throws {
         let (engine, store) = try makeEngine()
         let item = makeItem(id: "a")

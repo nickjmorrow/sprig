@@ -1,5 +1,5 @@
-import SprigCore
 import Foundation
+import SprigCore
 
 /// The reader's HTML and scroll-progress script, shared by the iPhone and Mac web views.
 enum ArticlePage {

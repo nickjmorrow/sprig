@@ -182,9 +182,7 @@ class Store:
 
     def find_by_canonical(self, url: str) -> dict | None:
         with self._lock:
-            row = self._db.execute(
-                "SELECT * FROM items WHERE canonical_url = ? AND deleted = 0", (canonical_url(url),)
-            ).fetchone()
+            row = self._db.execute("SELECT * FROM items WHERE canonical_url = ? AND deleted = 0", (canonical_url(url),)).fetchone()
             return self._row_to_item(row)
 
     def update_item(self, item_id: str, **fields) -> dict:
@@ -202,9 +200,7 @@ class Store:
 
     def next_pending(self) -> dict | None:
         with self._lock:
-            row = self._db.execute(
-                "SELECT * FROM items WHERE status = 'pending' AND deleted = 0 ORDER BY saved_at LIMIT 1"
-            ).fetchone()
+            row = self._db.execute("SELECT * FROM items WHERE status = 'pending' AND deleted = 0 ORDER BY saved_at LIMIT 1").fetchone()
             return self._row_to_item(row)
 
     def untagged(self, max_attempts: int) -> list[dict]:
@@ -280,14 +276,11 @@ class Store:
     def purge_deleted(self, before: str) -> int:
         """Forgets old deletions. Devices that last synced before them get a full snapshot instead."""
         with self._transaction():
-            newest = self._db.execute(
-                "SELECT MAX(seq) FROM items WHERE deleted = 1 AND deleted_at < ?", (before,)
-            ).fetchone()[0]
+            newest = self._db.execute("SELECT MAX(seq) FROM items WHERE deleted = 1 AND deleted_at < ?", (before,)).fetchone()[0]
             if newest is None:
                 return 0
             self._db.execute(
-                "INSERT INTO meta (key, value) VALUES ('purged_seq', ?) "
-                "ON CONFLICT(key) DO UPDATE SET value = MAX(value, excluded.value)",
+                "INSERT INTO meta (key, value) VALUES ('purged_seq', ?) ON CONFLICT(key) DO UPDATE SET value = MAX(value, excluded.value)",
                 (newest,),
             )
             return self._db.execute("DELETE FROM items WHERE deleted = 1 AND deleted_at < ?", (before,)).rowcount
@@ -369,9 +362,7 @@ class Store:
 
     def corrections(self, limit: int = 20) -> list[dict]:
         with self._lock:
-            rows = self._db.execute(
-                "SELECT title, site, before, after FROM corrections ORDER BY id DESC LIMIT ?", (limit,)
-            ).fetchall()
+            rows = self._db.execute("SELECT title, site, before, after FROM corrections ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
             return [
                 {"title": row["title"], "site": row["site"], "before": json.loads(row["before"]), "after": json.loads(row["after"])}
                 for row in rows

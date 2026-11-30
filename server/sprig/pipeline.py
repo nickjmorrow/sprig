@@ -28,10 +28,7 @@ MAX_TAG_ATTEMPTS = 5
 RETAG_INTERVAL = 3600
 IDLE_WAIT = 60
 FETCH_HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 "
-        "(KHTML, like Gecko) Version/18.0 Safari/605.1.15"
-    ),
+    "User-Agent": ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"),
     "Accept-Language": "en",
 }
 

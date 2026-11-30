@@ -1,6 +1,6 @@
 import AppIntents
-import SprigCore
 import Foundation
+import SprigCore
 import WidgetKit
 
 /// The widget's check button: archives the item, the same as Archive in the app.

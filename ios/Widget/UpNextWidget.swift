@@ -42,15 +42,15 @@ struct PicksEntry: TimelineEntry {
 }
 
 struct PicksProvider: TimelineProvider {
-    func placeholder(in context: Context) -> PicksEntry { entry(at: .now) }
+    func placeholder(in _: Context) -> PicksEntry { entry(at: .now) }
 
-    func getSnapshot(in context: Context, completion: @escaping (PicksEntry) -> Void) {
+    func getSnapshot(in _: Context, completion: @escaping (PicksEntry) -> Void) {
         completion(entry(at: .now))
     }
 
     /// Reloads on the hour so the suggestions turn over (the hour seeds the shuffle); the app
     /// reloads it after each sync.
-    func getTimeline(in context: Context, completion: @escaping (Timeline<PicksEntry>) -> Void) {
+    func getTimeline(in _: Context, completion: @escaping (Timeline<PicksEntry>) -> Void) {
         let now = Date()
         let nextHour = Calendar.current.dateInterval(of: .hour, for: now)?.end ?? now.addingTimeInterval(3600)
         completion(Timeline(entries: [entry(at: now)], policy: .after(nextHour)))

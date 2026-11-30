@@ -53,7 +53,7 @@ struct MacArticleWebView: NSViewRepresentable {
         webView.evaluateJavaScript("document.documentElement.style.setProperty('--size', '\(fontSize)px')")
     }
 
-    static func dismantleNSView(_ webView: WKWebView, coordinator: Coordinator) {
+    static func dismantleNSView(_ webView: WKWebView, coordinator _: Coordinator) {
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "progress")
         webView.configuration.userContentController.removeScriptMessageHandler(forName: "archive")
     }
@@ -69,7 +69,7 @@ struct MacArticleWebView: NSViewRepresentable {
             self.onArchive = onArchive
         }
 
-        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        func userContentController(_: WKUserContentController, didReceive message: WKScriptMessage) {
             if message.name == "archive" {
                 onArchive()
             } else if let value = message.body as? Double {
@@ -77,7 +77,7 @@ struct MacArticleWebView: NSViewRepresentable {
             }
         }
 
-        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        func webView(_ webView: WKWebView, didFinish _: WKNavigation!) {
             guard initialProgress > 0.01 else { return }
             webView.evaluateJavaScript(
                 "scrollTo(0, \(initialProgress) * (document.documentElement.scrollHeight - innerHeight))"
@@ -85,7 +85,7 @@ struct MacArticleWebView: NSViewRepresentable {
         }
 
         func webView(
-            _ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+            _: WKWebView, decidePolicyFor action: WKNavigationAction,
             decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void
         ) {
             if action.navigationType == .linkActivated, let url = action.request.url {
