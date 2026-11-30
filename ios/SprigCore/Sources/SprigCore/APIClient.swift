@@ -80,7 +80,7 @@ public struct APIClient: Sendable {
             let message = (try? JSONCoding.decoder.decode(ErrorBody.self, from: data))?.detail.message ?? ""
             throw APIError.http(status: status, message: message)
         }
-        if Response.self == Empty.self { return Empty() as! Response }
+        if let empty = Empty() as? Response { return empty }
         return try JSONCoding.decoder.decode(Response.self, from: data)
     }
 

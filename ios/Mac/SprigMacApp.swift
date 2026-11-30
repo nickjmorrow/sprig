@@ -10,6 +10,7 @@ struct SprigMacApp: App {
         #if DEBUG
         Self.applyLaunchSettings()
         #endif
+        // swiftlint:disable:next force_try
         let store = (try? Self.openStore()) ?? (try! LocalStore.inMemory())
         _engine = StateObject(wrappedValue: SyncEngine(store: store, settings: { ServerSettings.load(from: .standard) }))
     }

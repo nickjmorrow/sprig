@@ -11,6 +11,7 @@ struct SprigApp: App {
         #if DEBUG
         Self.applyLaunchSettings()
         #endif
+        // swiftlint:disable:next force_try
         let store = (try? LocalStore.shared()) ?? (try! LocalStore.inMemory())
         _engine = StateObject(wrappedValue: SyncEngine(store: store, settings: { ServerSettings.load() }))
     }

@@ -5,7 +5,6 @@ import pytest
 from sprig import pipeline
 from sprig.pipeline import process_item
 
-from conftest import fixture_text
 from test_pipeline import FakeTagger, no_network
 
 
