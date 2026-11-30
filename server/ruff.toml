@@ -1,0 +1,13 @@
+# Formatting that matches how this code is already written (long lines, double quotes); lint for mistakes, not style.
+line-length = 140
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+# The formatter owns line length (the few lines it cannot shorten are long strings); zip() over lists already checked for length.
+ignore = ["E501", "B905"]
+
+[lint.isort]
+# Test helpers imported by other tests come last, after the sprig package.
+known-first-party = ["sprig"]
+known-local-folder = ["conftest", "test_pipeline"]
