@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: scripts/check
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/cache@v4
+        with:
+          path: ios/SprigCore/.build
+          key: spm-${{ runner.os }}-${{ hashFiles('ios/SprigCore/Package.swift', 'ios/SprigCore/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-
+      - run: brew install swiftformat swiftlint ruff uv
+      - run: swift --version
+      - run: scripts/check
+
+  apps:
+    name: Build apps (iOS + macOS)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - run: brew install xcodegen
+      - run: ios/scripts/generate-project.sh --quiet
+      - name: Build iOS app (simulator)
+        working-directory: ios
+        run: |
+          xcodebuild -project Sprig.xcodeproj -scheme Sprig -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: Build Mac app
+        working-directory: ios
+        run: |
+          xcodebuild -project Sprig.xcodeproj -scheme SprigMac -configuration Debug \
+            -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
