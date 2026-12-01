@@ -23,7 +23,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Server")
                 } footer: {
-                    Text("Make a token on Edgar with: sprig token add iphone")
+                    Text("Make a token on the hub host with: sprig token add iphone")
                 }
                 Section {
                     Button("Sync now") { save(); Task { await engine.sync() } }

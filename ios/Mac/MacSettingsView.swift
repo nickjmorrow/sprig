@@ -32,7 +32,7 @@ private struct ServerTab: View {
                 TextField("Host header", text: $hostHeader, prompt: Text("optional"))
                     .autocorrectionDisabled()
             } footer: {
-                Text("Make a token on Edgar with: sprig token add roland")
+                Text("Make a token on the hub host with: sprig token add mac")
             }
             Section {
                 Button("Sync Now") { save(); Task { await engine.sync() } }

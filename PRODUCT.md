@@ -10,7 +10,7 @@ Native SwiftUI on iPhone (iOS 18+) and Mac (macOS 15+), from one shared core (`i
 
 ## Users
 
-One person: Nicholas. He saves articles, tweets and threads from the iPhone Share menu and follows RSS feeds, then reads them later on the iPhone (on the go) and the Mac (at the desk), about equally.
+One person (the owner). They save articles, tweets and threads from the iPhone Share menu and follow RSS feeds, then read them later on the iPhone (on the go) and the Mac (at the desk), about equally.
 
 ## Product Purpose
 
@@ -25,7 +25,7 @@ Built for one reader. Topics come from his own short list (assigned by Claude), 
 - Three places: Inbox (things he saved), Feed (new RSS posts, triaged into Inbox or Archive), Archive (done, with favorites).
 - Saving happens from other apps through the Share extension; the app itself is for choosing and reading.
 - Reading happens in a clean article reader (rendered HTML, tweet threads as cards), offline on the phone. PDFs open in the reader as the PDF itself and need the network.
-- Server on his home Mac (Edgar), reached over Tailscale; devices sync every minute and work offline.
+- Server on a home Mac (the hub host), reached over Tailscale; devices sync every minute and work offline.
 - Mac: keyboard-driven (j/k, e archive, s star, u unread, o open original, ⌘F search).
 
 ## Capabilities and Constraints
@@ -45,7 +45,7 @@ Built for one reader. Topics come from his own short list (assigned by Claude), 
 
 ## Evidence on Hand
 
-- Real content: his library on Edgar (`~/sprig-hub/sprig.sqlite`): articles, X threads, feed posts from sites like Martin Fowler, Simon Willison, Quanta, Atlas Obscura.
+- Real content: a personal library on the hub host (`~/sprig-hub/sprig.sqlite`, not in this repo): articles, X threads, feed posts from sites like Martin Fowler, Simon Willison, Quanta, Atlas Obscura.
 - App icons in `ios/App/Assets.xcassets` and `ios/Mac/Assets.xcassets`.
 
 ## Product Principles

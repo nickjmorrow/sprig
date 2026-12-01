@@ -2,11 +2,11 @@
 
 The server keeps everything in `~/sprig-hub` (`sprig.sqlite`, `tokens.json`; set `SPRIG_HOME` to move it) and listens on `127.0.0.1:8792`.
 
-## On Edgar
+## On the hub host (a Mac)
 
 1. Copy the repo to `~/Projects/sprig` and install: `cd ~/Projects/sprig/server && uv sync`.
 2. Make a token per device and paste it into the app's Settings: `uv run sprig token add iphone`.
-3. Put the Anthropic key in Bitwarden as `env:ANTHROPIC_API_KEY` and run `secrets.py pull` from Edgar's login session, so `~/.zshrc.local` has it. Without it everything works except tagging.
+3. Put the Anthropic key in Bitwarden as `env:ANTHROPIC_API_KEY` and run `secrets.py pull` from the host's login session, so `~/.zshrc.local` has it. Without it everything works except tagging.
 4. Run it under launchd:
    ```bash
    sed "s|__HOME__|$HOME|g" server/ops/com.nicholai.sprig.plist > ~/Library/LaunchAgents/com.nicholai.sprig.plist
@@ -42,6 +42,6 @@ xcodebuild -project Sprig.xcodeproj -scheme SprigMac -configuration Release -des
 osascript -e 'quit app "Sprig"'; rm -rf /Applications/Sprig.app; ditto build/mac/Build/Products/Release/Sprig.app /Applications/Sprig.app
 ```
 
-Make it a token with `uv run sprig token add roland` on Edgar, then **restart the server** (`launchctl kickstart -k gui/$(id -u)/com.nicholai.sprig`): it reads `tokens.json` only at startup. Paste the token into Sprig → Settings (⌘,).
+Make it a token with `uv run sprig token add mac` on the hub host, then **restart the server** (`launchctl kickstart -k gui/$(id -u)/com.nicholai.sprig`): it reads `tokens.json` only at startup. Paste the token into Sprig → Settings (⌘,).
 
 Keys: `j`/`k` next/previous, `e` archive, `s` star, `u` mark unread, `o` open original, `i` move to Inbox, ⌘⇧C copy link, ⌘+ / ⌘− text size, ⌘R sync.
