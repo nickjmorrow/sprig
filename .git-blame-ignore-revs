@@ -1,2 +1,2 @@
 # Formatting-only commits for git blame to skip (git config blame.ignoreRevsFile .git-blame-ignore-revs)
-6fe62bec5b31d3d6fbcb9a338f9530c256c8c607 # Format the Python with ruff and the Swift with SwiftFormat
+857e61cf5c4354bebbab9f700f250792ce1c4981 # Format the Python with ruff and the Swift with SwiftFormat
