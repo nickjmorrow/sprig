@@ -1,6 +1,7 @@
 """Tweets and self-threads through X's keyless embed endpoint (the one embedded tweets use)."""
 
 import html
+import logging
 import math
 from urllib.parse import urlsplit
 
@@ -8,7 +9,9 @@ import httpx
 
 from sprig.extract import Extracted
 from sprig.timing import word_count
-from sprig.x_articles import body_html, body_text, cover_html, preview_html
+from sprig.x_articles import FXTWITTER_URL, body_html, body_text, cover_html, preview_html
+
+log = logging.getLogger(__name__)
 
 SYNDICATION_URL = "https://cdn.syndication.twimg.com/tweet-result"
 MAX_THREAD = 25
@@ -65,7 +68,31 @@ def fetch_tweet(tweet_id: str, http: httpx.Client) -> dict:
     tweet = response.json()
     if tweet.get("__typename") not in (None, "Tweet") or "text" not in tweet:
         raise ValueError(f"tweet {tweet_id} is unavailable ({tweet.get('__typename')})")
+    note = tweet.get("note_tweet")
+    if isinstance(note, dict) and not note.get("text"):
+        add_long_text(tweet, http)
     return tweet
+
+
+def add_long_text(tweet: dict, http: httpx.Client) -> None:
+    """The embed endpoint cuts a long post at 280 characters and gives only the id of the rest.
+    FxTwitter has the whole text and its links; without it the post keeps its opening."""
+    tweet_id = tweet["id_str"]
+    try:
+        response = http.get(FXTWITTER_URL.format(tweet_id=tweet_id), headers={"User-Agent": "sprig-reader"}, timeout=20)
+        response.raise_for_status()
+        raw = response.json()["tweet"]["raw_text"]
+        links = [
+            {"url": facet["original"], "expanded_url": facet["replacement"], "display_url": facet["display"]}
+            for facet in raw.get("facets", [])
+            if facet["type"] == "url"
+        ]
+        text = raw["text"]
+    except Exception as error:
+        log.warning("long text for tweet %s unavailable: %r", tweet_id, error)
+        return
+    tweet["note_tweet"]["text"] = text
+    tweet["entities"] = {**(tweet.get("entities") or {}), "urls": links}
 
 
 def fetch_thread(tweet_id: str, http: httpx.Client) -> list[dict]:

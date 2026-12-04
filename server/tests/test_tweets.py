@@ -7,8 +7,11 @@ from sprig.tweets import fetch_thread, syndication_token, thread_to_extracted
 from conftest import FIXTURES
 
 
-def fixture_client(requested: list[str]) -> httpx.Client:
+def fixture_client(requested: list[str], long_posts: bool = True) -> httpx.Client:
     def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.fxtwitter.com":
+            path = FIXTURES / f"fxtwitter_{request.url.path.rsplit('/', 1)[-1]}.json"
+            return httpx.Response(200, json=json.loads(path.read_text())) if long_posts else httpx.Response(503)
         tweet_id = request.url.params["id"]
         requested.append(tweet_id)
         path = FIXTURES / f"tweet_{tweet_id}.json"
@@ -55,3 +58,17 @@ def test_html_escapes_tweet_text():
     tweet["text"] = "a <script>x</script> & b"
     tweet["display_text_range"] = [0, len(tweet["text"])]
     assert "<script>" not in thread_to_extracted([tweet]).html
+
+
+def test_long_post_is_saved_in_full_with_its_links():
+    # The embed endpoint cuts a long post at 280 characters and gives only the id of the rest.
+    result = thread_to_extracted(fetch_thread("500", fixture_client([])))
+    assert "Save this list for later." in result.text
+    assert '<a href="https://example.com/first-tool">example.com/first-tool</a>' in result.html
+    assert "https://t.co/" not in result.html
+
+
+def test_long_post_keeps_its_opening_when_the_rest_is_unavailable():
+    result = thread_to_extracted(fetch_thread("500", fixture_client([], long_posts=False)))
+    assert result.text.startswith("Ten tools worth a look")
+    assert "Save this list" not in result.text
