@@ -29,16 +29,19 @@ public struct ItemFilter: Equatable, Codable, Sendable {
     public var location: Location
     public var range: TimeRange
     public var topic: String?
+    /// Only this kind of item (the Videos chip); nil shows every kind.
+    public var kind: Kind?
     public var favoritesOnly: Bool
     /// Words typed in the search field. Left out of saved filters, so a search ends when the app does.
     public var query = ""
 
-    enum CodingKeys: String, CodingKey { case location, range, topic, favoritesOnly }
+    enum CodingKeys: String, CodingKey { case location, range, topic, kind, favoritesOnly }
 
-    public init(location: Location, range: TimeRange = .any, topic: String? = nil, favoritesOnly: Bool = false) {
+    public init(location: Location, range: TimeRange = .any, topic: String? = nil, kind: Kind? = nil, favoritesOnly: Bool = false) {
         self.location = location
         self.range = range
         self.topic = topic
+        self.kind = kind
         self.favoritesOnly = favoritesOnly
     }
 
@@ -46,6 +49,7 @@ public struct ItemFilter: Equatable, Codable, Sendable {
         guard item.location == location, !item.deleted, range.contains(item.minutes) else { return false }
         if favoritesOnly && !item.favorite { return false }
         if let topic, !item.topics.contains(topic) { return false }
+        if let kind, item.kind != kind { return false }
         return true
     }
 

@@ -127,7 +127,7 @@ struct ItemListView: View {
     }
 
     private var isFiltered: Bool {
-        filter.isSearching || filter.range != .any || filter.topic != nil || filter.favoritesOnly
+        filter.isSearching || filter.range != .any || filter.topic != nil || filter.kind != nil || filter.favoritesOnly
     }
 
     private var emptySymbol: String {

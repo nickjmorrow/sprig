@@ -180,7 +180,7 @@ private struct LinkOnlyView: View {
                 ProgressView().controlSize(.small)
             } else {
                 Button { if let url = URL(string: item.url) { NSWorkspace.shared.open(url) } } label: {
-                    Label(item.kind == .tweet ? "Open in X" : "Read on the Web", systemImage: "safari")
+                    Label(openLabel, systemImage: item.kind == .video ? "play.fill" : "safari")
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
@@ -195,11 +195,19 @@ private struct LinkOnlyView: View {
         .frame(maxWidth: .infinity)
     }
 
+    private var openLabel: String {
+        switch item.kind {
+        case .tweet: "Open in X"
+        case .video: "Watch on YouTube"
+        case .article, .pdf: "Read on the Web"
+        }
+    }
+
     private var message: String {
         switch item.status {
         case .pending: "Fetching…"
         case .failed: "Sprig couldn't fetch this page."
-        case .ready, .webOnly: "This one reads best on the web."
+        case .ready, .webOnly: item.kind == .video ? "A \(item.videoLength) video." : "This one reads best on the web."
         }
     }
 }

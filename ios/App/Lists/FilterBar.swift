@@ -30,6 +30,9 @@ struct FilterBar: View {
                 if showsFavorites {
                     chip("Favorites", systemImage: "star.fill", isOn: filter.favoritesOnly) { filter.favoritesOnly.toggle() }
                 }
+                chip("Videos", systemImage: "play.fill", isOn: filter.kind == .video) {
+                    filter.kind = filter.kind == .video ? nil : .video
+                }
                 chip("All topics", isOn: filter.topic == nil) { filter.topic = nil }
                 ForEach(topics, id: \.self) { topic in
                     chip(topic, isOn: filter.topic == topic) {

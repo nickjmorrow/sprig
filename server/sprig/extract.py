@@ -29,6 +29,7 @@ class Extracted:
     html: str
     text: str
     kind: str | None = None  # set when the content turned out to be another kind than the link suggested
+    minutes: int | None = None  # set when the time it takes isn't the reading time of the text (a video's length)
 
 
 def site_of(url: str) -> str:

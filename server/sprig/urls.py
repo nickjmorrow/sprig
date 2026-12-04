@@ -6,6 +6,8 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 TRACKING_PARAMS = {"ref", "s", "t", "fbclid", "gclid", "mc_cid", "mc_eid"}
 TWITTER_HOSTS = {"twitter.com", "www.twitter.com", "mobile.twitter.com", "www.x.com", "mobile.x.com"}
 TWEET_PATH = re.compile(r"^/[^/]+/status(?:es)?/(\d+)")
+YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com"}
+YOUTUBE_PLAYER_PATH = re.compile(r"^/(?:shorts|live|embed)/[\w-]+")
 
 
 def canonical_url(url: str) -> str:
@@ -33,3 +35,16 @@ def tweet_id(url: str) -> str | None:
         return None
     match = TWEET_PATH.match(canonical.path)
     return match.group(1) if match else None
+
+
+def is_youtube_video(url: str) -> bool:
+    """A link to one video, not to a channel, a playlist or the home page."""
+    parts = urlsplit(url.strip())
+    host = parts.netloc.lower()
+    if host == "youtu.be":
+        return len(parts.path) > 1
+    if host not in YOUTUBE_HOSTS:
+        return False
+    if parts.path == "/watch":
+        return bool(dict(parse_qsl(parts.query)).get("v"))
+    return bool(YOUTUBE_PLAYER_PATH.match(parts.path))

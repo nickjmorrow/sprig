@@ -2,7 +2,9 @@
 
 import html
 import io
+import json
 import logging
+import re
 import threading
 import time
 from urllib.parse import urlsplit
@@ -16,7 +18,7 @@ from sprig.store import Store
 from sprig.tagger import Tagger
 from sprig.timing import minutes_for, word_count
 from sprig.tweets import article_to_extracted, embedded_tweet_cards, fetch_thread, outside_link, shared_link, thread_to_extracted
-from sprig.urls import tweet_id
+from sprig.urls import is_youtube_video, tweet_id
 from sprig.x_articles import article_owner, fetch_article
 
 log = logging.getLogger(__name__)
@@ -27,6 +29,8 @@ INLINE_TAGS = {"a", "b", "strong", "i", "em", "code", "sub", "sup", "del", "span
 MAX_TAG_ATTEMPTS = 5
 RETAG_INTERVAL = 3600
 IDLE_WAIT = 60
+VIDEO_SECONDS = re.compile(r'"lengthSeconds":"(\d+)"')
+VIDEO_DESCRIPTION = re.compile(r'"shortDescription":("(?:[^"\\]|\\.)*")')
 FETCH_HEADERS = {
     "User-Agent": ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"),
     "Accept-Language": "en",
@@ -79,7 +83,36 @@ def fetch_page(url: str, http: httpx.Client) -> Extracted:
         return extract_pdf(response.content, url)
     if "html" not in content_type:
         return link_only(url)
-    return extract_article(response.text, str(response.url))
+    return read_page(response.text, str(response.url))
+
+
+def read_page(page_html: str, url: str) -> Extracted:
+    if is_youtube_video(url) and (video := extract_video(page_html)):
+        return video
+    return extract_article(page_html, url)
+
+
+def extract_video(page_html: str) -> Extracted | None:
+    """A YouTube page as a video: its title, channel and length, with the description as its text
+    (for topics and search). None when the page gives no length: a removed video, or a stream still live."""
+    page = lxml.html.fromstring(page_html)
+    title = page.xpath('string(//meta[@property="og:title"]/@content)')
+    length = VIDEO_SECONDS.search(page_html)
+    seconds = int(length.group(1)) if length else 0
+    if not title or not seconds:
+        return None
+    description = VIDEO_DESCRIPTION.search(page_html)
+    text = json.loads(description.group(1)) if description else ""
+    return Extracted(
+        title=title,
+        author=page.xpath('string(//*[@itemprop="author"]//*[@itemprop="name"]/@content)') or None,
+        site="youtube.com",
+        published_at=page.xpath('string(//meta[@itemprop="datePublished"]/@content)')[:10] or None,
+        html=text_as_html(text),
+        text=text,
+        kind="video",
+        minutes=max(1, round(seconds / 60)),
+    )
 
 
 def extract_pdf(data: bytes, url: str) -> Extracted:
@@ -131,7 +164,7 @@ def load(item: dict, http: httpx.Client) -> Extracted:
             add_linked_page(extracted, link, http)
         return extracted
     if item["source_html"]:
-        return extract_article(item["source_html"], url)
+        return read_page(item["source_html"], url)
     try:
         return fetch_page(url, http)
     except FetchError:
@@ -170,10 +203,11 @@ def process_item(store: Store, item_id: str, *, http: httpx.Client, tagger: Tagg
     kind = extracted.kind or item["kind"]
     # A PDF opens in the app whatever its text; a tweet is short by nature.
     min_words = {"pdf": 0, "tweet": 1}.get(kind, MIN_WORDS)
+    opens_in_app = kind != "video" and words >= min_words  # a video is watched where it lives
     store.update_item(
         item_id,
         kind=kind,
-        status="ready" if words >= min_words else "web_only",
+        status="ready" if opens_in_app else "web_only",
         title=extracted.title if has_real_title or not item["title"] else item["title"],
         author=extracted.author,
         site=extracted.site,
@@ -181,7 +215,7 @@ def process_item(store: Store, item_id: str, *, http: httpx.Client, tagger: Tagg
         excerpt=excerpt_of(extracted),
         content_html=extracted.html,
         word_count=words,
-        minutes=minutes_for(words),
+        minutes=extracted.minutes or minutes_for(words),
         last_error=None,
     )
     if tagger is None or item["topics_source"] == "you":  # his own topics survive a re-fetch

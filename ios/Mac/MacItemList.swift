@@ -128,7 +128,7 @@ struct MacItemList: View {
 
     private var emptyMessage: String {
         if filter.isSearching { return "No stories in this tab match your search." }
-        if filter.range != .any || filter.topic != nil || filter.favoritesOnly { return "Nothing matches this filter." }
+        if filter.range != .any || filter.topic != nil || filter.kind != nil || filter.favoritesOnly { return "Nothing matches this filter." }
         switch location {
         case .inbox: return "Share a link to Sprig to save it here."
         case .feed: return "No new posts. Add feeds in Settings."

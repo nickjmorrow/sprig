@@ -53,6 +53,25 @@ func makeItem(
     #expect(favorites.matches(makeItem(location: .archive)))
 }
 
+@Test func videosFilterCombinesWithTheTimeRange() throws {
+    var short = makeItem(minutes: 8)
+    short.kind = .video
+    var long = makeItem(minutes: 65)
+    long.kind = .video
+    let videos = ItemFilter(location: .inbox, range: .from5to15, kind: .video)
+    #expect(videos.matches(short))
+    #expect(!videos.matches(long))
+    #expect(!videos.matches(makeItem(minutes: 8)))
+    #expect(ItemFilter(location: .inbox).matches(short))
+    #expect(short.videoLength == "8 min" && long.videoLength == "1 hr, 5 min")
+    #expect(try JSONDecoder().decode(Kind.self, from: Data(#""video""#.utf8)) == .video)
+    let saved = try JSONDecoder().decode(ItemFilter.self, from: JSONEncoder().encode(videos))
+    #expect(saved == videos)
+    // Filters saved before the Videos chip existed still load.
+    let old = Data(#"{"location":"inbox","range":"any","favoritesOnly":false}"#.utf8)
+    #expect(try JSONDecoder().decode(ItemFilter.self, from: old).kind == nil)
+}
+
 @Test func decodesServerJSON() throws {
     let response = try JSONCoding.decoder.decode(ChangesResponse.self, from: fixtureData("changes"))
     #expect(response.topics.first == "AI")

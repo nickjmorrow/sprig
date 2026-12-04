@@ -217,3 +217,27 @@ def test_excerpt_opens_with_what_the_reader_shows(store):
     item = store.create_item("https://example.com/path", source_html=page)
     done = process_item(store, item["id"], http=no_network(), tagger=None)
     assert done["excerpt"].startswith("Take a customer from a first use case")
+
+
+def test_youtube_link_becomes_a_video_timed_by_its_length(store):
+    item = store.create_item("https://youtu.be/abc123XYZ_-")
+    done = process_item(store, item["id"], http=serve_html(fixture_text("youtube_watch.html")), tagger=FakeTagger())
+    assert done["kind"] == "video" and done["status"] == "web_only"  # watched on YouTube, not read here
+    assert done["minutes"] == 20
+    assert done["title"] == "Compaction strategies in LSM trees & why they matter"
+    assert done["author"] == "Storage Talks" and done["site"] == "youtube.com"
+    assert done["published_at"] == "2026-03-04"
+    assert done["excerpt"].startswith("A walk through leveled") and '"with notes"' in done["excerpt"]
+    assert done["topics"] == ["Engineering"]
+
+
+def test_youtube_page_without_a_length_stays_a_link(store):
+    item = store.create_item("https://www.youtube.com/watch?v=gone")
+    done = process_item(store, item["id"], http=serve_html("<html><title>Video unavailable</title></html>"), tagger=None)
+    assert done["kind"] == "article" and done["status"] == "web_only"
+
+
+def test_video_page_on_another_site_is_an_article(store):
+    item = store.create_item("https://blog.example.com/watch?v=abc")
+    done = process_item(store, item["id"], http=serve_html(fixture_text("youtube_watch.html")), tagger=None)
+    assert done["kind"] == "article"

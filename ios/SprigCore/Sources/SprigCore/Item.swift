@@ -11,7 +11,7 @@ public enum Status: String, Codable, Sendable, DatabaseValueConvertible {
 }
 
 public enum Kind: String, Codable, Sendable, DatabaseValueConvertible {
-    case article, tweet, pdf
+    case article, tweet, pdf, video
 
     /// A kind this build doesn't know (a newer server) reads as an article instead of failing the whole sync.
     public init(from decoder: Decoder) throws {
@@ -52,6 +52,11 @@ public struct Item: Codable, Identifiable, Hashable, Sendable, FetchableRecord, 
     /// Scrolled to (nearly) the bottom.
     public static let finishedProgress = 0.98
     public var isFinished: Bool { progress >= Self.finishedProgress }
+
+    /// A video's running time, as "20 min" or "1 hr, 5 min".
+    public var videoLength: String {
+        Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+    }
 }
 
 public struct Feed: Codable, Identifiable, Hashable, Sendable {

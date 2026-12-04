@@ -53,6 +53,12 @@ struct ItemRow: View {
             case .failed:
                 Label("Couldn't fetch", systemImage: "exclamationmark.triangle")
                     .labelStyle(.titleAndIcon)
+            case .webOnly where item.kind == .video:
+                Label(item.videoLength, systemImage: "play.fill")
+                    .labelStyle(.titleAndIcon)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(isHighlighted ? Theme.text : Theme.accent)
+                    .monospacedDigit()
             case .webOnly:
                 Label("Link only", systemImage: "link").labelStyle(.titleAndIcon)
             case .ready:
