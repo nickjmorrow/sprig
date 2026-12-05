@@ -11,19 +11,7 @@ struct QueryChips: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(chips) { chip in
-                    Button { onRemove(chip) } label: {
-                        HStack(spacing: Space.xs) {
-                            Text(chip.label)
-                            Image(systemName: "xmark").imageScale(.small).fontWeight(.semibold)
-                        }
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(ThemeColor.accent)
-                        .padding(.horizontal, Space.s)
-                        .padding(.vertical, Space.xs)
-                        .background(ThemeOverlay.selection, in: Capsule())
-                        .contentShape(Capsule())
-                    }
-                    .buttonStyle(.pressable)
+                    FilterChip(chip.label, trailingSystemImage: "xmark", isOn: true, look: .soft) { onRemove(chip) }
                     .accessibilityLabel("Remove \(chip.label)")
                 }
             }

@@ -10,8 +10,8 @@ struct UpNextWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "UpNext", provider: PicksProvider()) { entry in
             PicksView(picks: entry.picks)
+                .containerBackground(Plate.ink, for: .widget)
                 .themeOnly(.sprig)
-                .containerBackground(for: .widget) { Plate.ink }
         }
         .configurationDisplayName("Up next")
         .description("Pick up where you left off, or try something new.")

@@ -52,7 +52,7 @@ struct UndoArchiveBar: View {
         .onTapGesture {} // The bar itself swallows taps, so none reach the row underneath.
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(ThemeColor.line.opacity(0.5)))
-        .shadow(color: ThemeOverlay.shadowColor.opacity(0.3), radius: 12, y: 4)
+        .shadow(color: ThemeOverlay.liftColor, radius: 12, y: 4)
         .padding(.horizontal, Space.m)
         .padding(.bottom, Space.s)
     }
