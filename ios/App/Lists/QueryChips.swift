@@ -1,3 +1,4 @@
+import SharedUI
 import SprigCore
 import SwiftUI
 
@@ -11,22 +12,22 @@ struct QueryChips: View {
             HStack(spacing: 6) {
                 ForEach(chips) { chip in
                     Button { onRemove(chip) } label: {
-                        HStack(spacing: 4) {
+                        HStack(spacing: Space.xs) {
                             Text(chip.label)
                             Image(systemName: "xmark").imageScale(.small).fontWeight(.semibold)
                         }
                         .font(.caption.weight(.medium))
-                        .foregroundStyle(Theme.accent)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(Theme.accent.opacity(0.15)))
+                        .foregroundStyle(ThemeColor.accent)
+                        .padding(.horizontal, Space.s)
+                        .padding(.vertical, Space.xs)
+                        .background(ThemeOverlay.selection, in: Capsule())
                         .contentShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .accessibilityLabel("Remove \(chip.label)")
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Space.l)
         }
     }
 }

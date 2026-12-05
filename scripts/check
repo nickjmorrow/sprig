@@ -20,6 +20,9 @@ swiftformat --lint .
 step "Swift lint (SwiftLint)"
 swiftlint lint --quiet
 
+step "SharedUI lint rules and suppressions (every UI folder; the allow-list is lint/suppressions.allow)"
+lint/shared-ui/shared-ui-lint ios/App ios/Mac ios/Share ios/Widget
+
 [ "${1:-}" = "--fast" ] && { printf '\nFormat and lint passed.\n'; exit 0; }
 
 step "Server tests (pytest)"

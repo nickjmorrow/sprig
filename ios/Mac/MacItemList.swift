@@ -1,3 +1,4 @@
+import SharedUI
 import SprigCore
 import SwiftUI
 
@@ -50,7 +51,7 @@ struct MacItemList: View {
                 searchField
                 if parsed.hasRules {
                     QueryChips(chips: parsed.chips) { searchText = $0.removed(from: searchText) }
-                        .padding(.top, 8)
+                        .padding(.top, Space.s)
                 }
                 FilterBar(
                     filter: $filter, topics: chipTopics, showsFavorites: location == .archive,
@@ -80,7 +81,7 @@ struct MacItemList: View {
     /// Sits right above the list it narrows. ⌘F jumps here; Escape clears it and goes back to the list.
     private var searchField: some View {
         HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass").foregroundStyle(Theme.dim)
+            Image(systemName: "magnifyingglass").foregroundStyle(ThemeColor.dim)
             TextField("Search \(title)", text: $searchText)
                 .textFieldStyle(.plain)
                 .focused($searchFieldFocus)
@@ -91,14 +92,14 @@ struct MacItemList: View {
             if !searchText.isEmpty {
                 Button { searchText = "" } label: { Image(systemName: "xmark.circle.fill") }
                     .buttonStyle(.plain)
-                    .foregroundStyle(Theme.dim)
+                    .foregroundStyle(ThemeColor.dim)
             }
         }
-        .font(.system(size: 13))
+        .textRole(.body)
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
-        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.control))
-        .padding(.horizontal, 16)
+        .background(ThemeColor.field, in: RoundedRectangle(cornerRadius: Radius.small, style: .continuous))
+        .padding(.horizontal, Space.l)
         .padding(.top, 10)
         .background {
             Button("Find") { searchFieldFocus = true }
@@ -120,11 +121,11 @@ struct MacItemList: View {
     }
 
     private var emptyState: some View {
-        ContentUnavailableView {
-            Label(filter.isSearching ? "No Results" : title, systemImage: filter.isSearching ? "magnifyingglass" : emptySymbol)
-        } description: {
-            Text(emptyMessage)
-        }
+        EmptyState(
+            filter.isSearching ? "No Results" : title,
+            systemImage: filter.isSearching ? "magnifyingglass" : emptySymbol,
+            message: emptyMessage
+        )
         .allowsHitTesting(false)
     }
 

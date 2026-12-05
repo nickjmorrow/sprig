@@ -1,3 +1,4 @@
+import SharedUI
 import SwiftUI
 
 /// A small rounded square with the source's first letter, colored from its name so each site keeps its color.
@@ -11,7 +12,8 @@ struct SourceBadge: View {
             .frame(width: size, height: size)
             .overlay {
                 Text(letter)
-                    .font(.system(size: size * 0.56, weight: .bold, design: .rounded))
+                    // The tile is one drawing, sized as a whole by the scaled metric above.
+                    .font(.drawing(size: size * 0.56, weight: .bold, design: .rounded))
                     .foregroundStyle(isX ? Theme.bg : .white)
             }
             .accessibilityHidden(true)

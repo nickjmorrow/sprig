@@ -1,3 +1,4 @@
+import SharedUI
 import SprigCore
 import SwiftUI
 
@@ -18,19 +19,19 @@ struct FilterBar: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Space.l)
             .disabled(isLengthFromSearch)
             .opacity(isLengthFromSearch ? 0.4 : 1)
             .sensoryFeedback(.selection, trigger: filter.range)
             chips
         }
-        .padding(.top, 4)
+        .padding(.top, Space.xs)
         .padding(.bottom, 10)
     }
 
     private var chips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s) {
                 if showsFavorites {
                     chip("Favorites", systemImage: "star.fill", isOn: filter.favoritesOnly) { filter.favoritesOnly.toggle() }
                 }
@@ -44,26 +45,26 @@ struct FilterBar: View {
                     }
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Space.l)
         }
         .scrollClipDisabled()
     }
 
     private func chip(_ title: String, systemImage: String? = nil, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 4) {
+            HStack(spacing: Space.xs) {
                 if let systemImage { Image(systemName: systemImage).imageScale(.small) }
                 Text(title)
             }
             .font(.subheadline.weight(isOn ? .semibold : .regular))
-            .foregroundStyle(isOn ? Theme.onAccent : Theme.text)
-            .padding(.horizontal, 12)
+            .foregroundStyle(isOn ? ThemeColor.onAccent : ThemeColor.text)
+            .padding(.horizontal, Space.m)
             .padding(.vertical, 6)
             .frame(minHeight: 32)
-            .background(Capsule().fill(isOn ? Theme.accent : Theme.control))
+            .background(isOn ? ThemeColor.accent : ThemeColor.field, in: Capsule())
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }

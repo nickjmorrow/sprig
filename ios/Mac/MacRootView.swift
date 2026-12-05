@@ -1,3 +1,4 @@
+import SharedUI
 import SprigCore
 import SwiftUI
 
@@ -46,31 +47,30 @@ struct MacRootView: View {
             if engine.isSyncing {
                 HStack(spacing: 6) { ProgressView().controlSize(.small); Text("Syncing…") }
             } else if let error = engine.lastError {
-                Text(error).foregroundStyle(.red)
+                Text(error).foregroundStyle(ThemeColor.danger)
             } else if let lastSync = engine.lastSync {
                 Text("Synced \(lastSync.formatted(.relative(presentation: .named)))")
             }
         }
-        .font(.footnote)
-        .foregroundStyle(Theme.dim)
+        .textRole(.footnote)
+        .foregroundStyle(ThemeColor.dim)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
+        .padding(Space.m)
     }
 
     private var detail: some View {
         ZStack {
-            Theme.bg.ignoresSafeArea()
+            ThemeColor.background.view.ignoresSafeArea()
             if !isConfigured {
-                VStack(spacing: 12) {
-                    Text("Connect to your Sprig server").font(.title3.weight(.semibold)).foregroundStyle(Theme.text)
-                    Text("Add its address and a token in Settings.").foregroundStyle(Theme.dim)
+                EmptyState("Connect to your Sprig server", systemImage: "server.rack",
+                           message: "Add its address and a token in Settings.") {
                     Button("Open Settings") { openSettings() }
                 }
             } else if let selectedID {
                 MacReaderView(itemID: selectedID)
                     .id(selectedID)
             } else {
-                ContentUnavailableView("No Story Selected", systemImage: "doc.plaintext", description: Text("Pick a story from the list."))
+                EmptyState("No Story Selected", systemImage: "doc.plaintext", message: "Pick a story from the list.")
             }
         }
     }

@@ -1,3 +1,4 @@
+import SharedUI
 import SprigCore
 import SwiftUI
 
@@ -13,26 +14,26 @@ struct TopicsSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                FlowLayout(spacing: 8) {
+                FlowLayout(spacing: Space.s) {
                     ForEach(((try? engine.store.topics()) ?? []) + ["Other"], id: \.self) { topic in
                         let isOn = selected.contains(topic)
                         Button {
                             toggle(topic)
                         } label: {
                             Text(topic)
-                                .font(.system(size: 15, weight: isOn ? .semibold : .regular))
-                                .foregroundStyle(isOn ? Theme.onAccent : Theme.text)
+                                .font(.subheadline.weight(isOn ? .semibold : .regular))
+                                .foregroundStyle(isOn ? ThemeColor.onAccent : ThemeColor.text)
                                 .padding(.horizontal, 14).padding(.vertical, 9)
-                                .background(Capsule().fill(isOn ? Theme.accent : Theme.control))
+                                .background(isOn ? ThemeColor.accent : ThemeColor.field, in: Capsule())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                     }
                 }
                 .padding(20)
                 Text("Pick up to \(Self.maxTopics).")
-                    .font(.footnote).foregroundStyle(Theme.dim)
+                    .textRole(.footnote).foregroundStyle(ThemeColor.dim)
             }
-            .background(Theme.bg)
+            .background(ThemeColor.background)
             .navigationTitle("Topics")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)

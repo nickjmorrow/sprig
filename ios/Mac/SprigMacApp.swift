@@ -11,8 +11,9 @@ struct SprigMacApp: App {
         #if DEBUG
         Self.applyLaunchSettings()
         #endif
-        // swiftlint:disable:next force_try
-        let store = (try? Self.openStore()) ?? (try! LocalStore.inMemory())
+        guard let store = (try? Self.openStore()) ?? (try? LocalStore.inMemory()) else {
+            fatalError("Sprig could not open a database, on disk or in memory.")
+        }
         _engine = StateObject(wrappedValue: SyncEngine(store: store, settings: { ServerSettings.load(from: .standard) }))
     }
 

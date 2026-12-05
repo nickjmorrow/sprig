@@ -1,3 +1,4 @@
+import SharedUI
 import SprigCore
 import SwiftUI
 import UIKit
@@ -10,7 +11,7 @@ final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .clear
-        let host = UIHostingController(rootView: ShareCard(model: model))
+        let host = UIHostingController(rootView: ShareCard(model: model).themeOnly(.sprig))
         host.view.backgroundColor = .clear
         addChild(host)
         host.view.frame = view.bounds
@@ -80,20 +81,20 @@ struct ShareCard: View {
     @ObservedObject var model: ShareModel
 
     var body: some View {
-        VStack(spacing: 12) {
-            icon.font(.system(size: 34, weight: .semibold))
+        VStack(spacing: Space.m) {
+            icon.font(.largeTitle.weight(.semibold))
             Text(message)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(Theme.text)
+                .font(.callout.weight(.semibold))
+                .foregroundStyle(ThemeColor.text)
                 .multilineTextAlignment(.center)
         }
         .frame(width: 230, height: 150)
-        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Theme.card))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Theme.line))
-        .shadow(color: .black.opacity(0.35), radius: 20, y: 8)
+        .background(ThemeColor.card, in: RoundedRectangle(cornerRadius: Radius.sheet, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Radius.sheet, style: .continuous).strokeBorder(ThemeColor.line))
+        .shadow(color: ThemeOverlay.shadowColor, radius: 20, y: 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.black.opacity(0.25))
-        .animation(.snappy, value: model.state)
+        .background(ThemeOverlay.scrim)
+        .animate(value: model.state)
         .sensoryFeedback(.success, trigger: model.state) { _, new in new == .saved || new == .queued }
     }
 
@@ -101,10 +102,10 @@ struct ShareCard: View {
     private var icon: some View {
         switch model.state {
         case .saving: ProgressView().controlSize(.large).tint(Theme.dim)
-        case .saved: Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
-        case .queued: Image(systemName: "tray.and.arrow.down.fill").foregroundStyle(Theme.accent)
-        case .noLink: Image(systemName: "link.badge.plus").foregroundStyle(Theme.dim)
-        case .failed: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.accent)
+        case .saved: Image(systemName: "checkmark.circle.fill").foregroundStyle(ThemeColor.accent)
+        case .queued: Image(systemName: "tray.and.arrow.down.fill").foregroundStyle(ThemeColor.accent)
+        case .noLink: Image(systemName: "link.badge.plus").foregroundStyle(ThemeColor.dim)
+        case .failed: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(ThemeColor.accent)
         }
     }
 

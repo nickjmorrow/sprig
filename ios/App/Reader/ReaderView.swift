@@ -1,3 +1,4 @@
+import SharedUI
 import SprigCore
 import SwiftUI
 
@@ -70,9 +71,9 @@ struct ReaderView: View {
     private var progressBar: some View {
         GeometryReader { proxy in
             Rectangle()
-                .fill(Theme.accent)
+                .fill(ThemeColor.accent)
                 .frame(width: proxy.size.width * progress, height: 2)
-                .animation(.linear(duration: 0.2), value: progress)
+                .animate(Motion.press, value: progress)
         }
         .frame(height: 2)
         .accessibilityHidden(true)
@@ -138,11 +139,11 @@ private struct LinkOnlyView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(item.displaySite).font(.footnote.weight(.semibold)).foregroundStyle(Theme.dim)
+            Text(item.displaySite).font(.footnote.weight(.semibold)).foregroundStyle(ThemeColor.dim)
             Text(item.displayTitle)
                 .font(.system(.title, design: .serif, weight: .bold))
-                .foregroundStyle(Theme.text)
-            Text(message).font(.callout).foregroundStyle(Theme.dim)
+                .foregroundStyle(ThemeColor.text)
+            Text(message).textRole(.callout).foregroundStyle(ThemeColor.dim)
             if item.status == .pending {
                 ProgressView()
             } else {
@@ -157,7 +158,7 @@ private struct LinkOnlyView: View {
             }
             Spacer()
         }
-        .padding(24)
+        .padding(Space.xl)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 

@@ -1,3 +1,4 @@
+import SharedUI
 import SprigCore
 import SwiftUI
 
@@ -5,12 +6,9 @@ import SwiftUI
 struct MacSettingsView: View {
     var body: some View {
         TabView {
-            ServerTab()
-                .tabItem { Label("Server", systemImage: "server.rack") }
-            NavigationStack { TopicsEditor() }
-                .tabItem { Label("Topics", systemImage: "tag") }
-            NavigationStack { FeedsEditor() }
-                .tabItem { Label("Feeds", systemImage: "dot.radiowaves.up.forward") }
+            Tab("Server", systemImage: "server.rack") { ServerTab() }
+            Tab("Topics", systemImage: "tag") { NavigationStack { TopicsEditor() } }
+            Tab("Feeds", systemImage: "dot.radiowaves.up.forward") { NavigationStack { FeedsEditor() } }
         }
         .frame(width: 520, height: 420)
     }
@@ -39,10 +37,10 @@ private struct ServerTab: View {
                 if engine.isSyncing {
                     ProgressView().controlSize(.small)
                 } else if let error = engine.lastError {
-                    Text(error).foregroundStyle(.red).font(.footnote)
+                    Text(error).foregroundStyle(ThemeColor.danger).textRole(.footnote)
                 } else if let lastSync = engine.lastSync {
                     Text("Synced \(lastSync.formatted(.relative(presentation: .named)))")
-                        .foregroundStyle(.secondary).font(.footnote)
+                        .foregroundStyle(ThemeColor.dim).textRole(.footnote)
                 }
             }
         }

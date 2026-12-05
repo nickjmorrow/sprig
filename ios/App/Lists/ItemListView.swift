@@ -1,3 +1,4 @@
+import SharedUI
 import SprigCore
 import SwiftUI
 
@@ -57,7 +58,7 @@ struct ItemListView: View {
                     FilterBar(filter: $filter, topics: chipTopics, showsFavorites: location == .archive)
                 }
                 .padding(.top, 6)
-                .background(Theme.bg)
+                .background(ThemeColor.background)
             }
             .overlay { if hasLoaded && items.isEmpty { emptyState } }
             .navigationTitle(title)
@@ -83,7 +84,7 @@ struct ItemListView: View {
     private var searchRow: some View {
         HStack(spacing: 10) {
             HStack(spacing: 6) {
-                Image(systemName: "magnifyingglass").foregroundStyle(Theme.dim)
+                Image(systemName: "magnifyingglass").foregroundStyle(ThemeColor.dim)
                 TextField("Search \(title)", text: $searchText)
                     .focused($isSearching)
                     .submitLabel(.search)
@@ -92,12 +93,12 @@ struct ItemListView: View {
                 if !searchText.isEmpty {
                     Button("Clear Search", systemImage: "xmark.circle.fill") { searchText = "" }
                         .labelStyle(.iconOnly)
-                        .foregroundStyle(Theme.dim)
+                        .foregroundStyle(ThemeColor.dim)
                 }
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, Space.m)
             .frame(height: 40)
-            .background(Capsule().fill(Theme.control))
+            .background(ThemeColor.field, in: Capsule())
             if isSearching {
                 Button("Cancel") {
                     searchText = ""
@@ -110,8 +111,8 @@ struct ItemListView: View {
                     .frame(width: 40, height: 40)
             }
         }
-        .padding(.horizontal, 16)
-        .animation(.snappy(duration: 0.2), value: isSearching)
+        .padding(.horizontal, Space.l)
+        .animate(value: isSearching)
     }
 
     private var chipTopics: [String] {
@@ -119,13 +120,9 @@ struct ItemListView: View {
     }
 
     private var emptyState: some View {
-        ContentUnavailableView {
-            Label(emptyTitle, systemImage: emptySymbol)
-        } description: {
-            Text(emptyMessage)
-        }
-        .padding(.top, 180)
-        .allowsHitTesting(false)
+        EmptyState(emptyTitle, systemImage: emptySymbol, message: emptyMessage)
+            .padding(.top, 180)
+            .allowsHitTesting(false)
     }
 
     private var isFiltered: Bool {

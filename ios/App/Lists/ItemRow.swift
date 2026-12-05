@@ -1,3 +1,4 @@
+import SharedUI
 import SprigCore
 import SwiftUI
 
@@ -15,30 +16,30 @@ struct ItemRow: View {
                 SourceBadge(site: item.displaySite)
                 Text(item.displaySite)
                     .font(.footnote.weight(.medium))
-                    .foregroundStyle(Theme.dim)
+                    .foregroundStyle(ThemeColor.dim)
                     .lineLimit(1)
                 Spacer(minLength: 8)
                 if item.favorite {
                     Image(systemName: "star.fill")
-                        .font(.caption)
-                        .foregroundStyle(isHighlighted ? Theme.text : Theme.star)
+                        .textRole(.caption)
+                        .foregroundStyle(isHighlighted ? ThemeColor.text : ThemeColor.record)
                         .accessibilityLabel("Starred")
                 }
             }
             Text(item.displayTitle)
-                .font(.headline)
-                .foregroundStyle(isFinished ? Theme.dim : Theme.text)
+                .textRole(.headline)
+                .foregroundStyle(isFinished ? ThemeColor.dim : ThemeColor.text)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
             if !searchTerms.isEmpty && !item.excerpt.isEmpty {
                 Text(highlighted(item.excerpt))
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.dim)
+                    .textRole(.secondary)
+                    .foregroundStyle(ThemeColor.dim)
                     .lineLimit(3)
             }
             meta
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, Space.s)
         .accessibilityElement(children: .combine)
     }
 
@@ -57,7 +58,7 @@ struct ItemRow: View {
                 Label(item.videoLength, systemImage: "play.fill")
                     .labelStyle(.titleAndIcon)
                     .fontWeight(.semibold)
-                    .foregroundStyle(isHighlighted ? Theme.text : Theme.accent)
+                    .foregroundStyle(isHighlighted ? ThemeColor.text : ThemeColor.accent)
                     .monospacedDigit()
             case .webOnly:
                 Label("Link only", systemImage: "link").labelStyle(.titleAndIcon)
@@ -69,8 +70,8 @@ struct ItemRow: View {
                 Text(topic)
             }
         }
-        .font(.subheadline)
-        .foregroundStyle(Theme.dim)
+        .textRole(.secondary)
+        .foregroundStyle(ThemeColor.dim)
         .lineLimit(1)
     }
 
@@ -81,12 +82,12 @@ struct ItemRow: View {
         } else if item.progress > 0.02 {
             Text("\(minutesLeft) min left")
                 .fontWeight(.semibold)
-                .foregroundStyle(isHighlighted ? Theme.text : Theme.accent)
+                .foregroundStyle(isHighlighted ? ThemeColor.text : ThemeColor.accent)
                 .monospacedDigit()
         } else {
             Text("\(item.minutes) min")
                 .fontWeight(.semibold)
-                .foregroundStyle(isHighlighted ? Theme.text : Theme.accent)
+                .foregroundStyle(isHighlighted ? ThemeColor.text : ThemeColor.accent)
                 .monospacedDigit()
         }
     }
@@ -102,7 +103,7 @@ struct ItemRow: View {
             while let match = text[searchStart...].range(of: term, options: [.caseInsensitive, .diacriticInsensitive]) {
                 text[match].foregroundColor = Theme.text
                 text[match].font = .subheadline.weight(.semibold)
-                if !isHighlighted { text[match].backgroundColor = Theme.accent.opacity(0.2) }
+                if !isHighlighted { text[match].backgroundColor = SharedTheme.sprig.color(.selection) }
                 searchStart = match.upperBound
             }
         }

@@ -1,3 +1,4 @@
+import SharedUI
 import SprigCore
 import SwiftUI
 import WidgetKit
@@ -9,6 +10,7 @@ struct UpNextWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "UpNext", provider: PicksProvider()) { entry in
             PicksView(picks: entry.picks)
+                .themeOnly(.sprig)
                 .containerBackground(for: .widget) { Plate.ink }
         }
         .configurationDisplayName("Up next")
@@ -18,19 +20,11 @@ struct UpNextWidget: Widget {
     }
 }
 
-/// The "engraved plate" home-screen theme, in the app icon's colors: its deep teal tile, a sage
-/// frame, brass hairlines, a vermilion pip, bone and muted serif text.
-private enum Plate {
-    static let ink = Color(red: 0x0F / 255, green: 0x23 / 255, blue: 0x21 / 255)
-    static let brass = Color(red: 0xC9 / 255, green: 0xA8 / 255, blue: 0x5C / 255)
-    static let sage = Color(red: 0x6A / 255, green: 0xA8 / 255, blue: 0x9A / 255)
-    static let vermilion = Color(red: 0xCF / 255, green: 0x6F / 255, blue: 0x45 / 255)
-    static let bone = Color(red: 0xE8 / 255, green: 0xDC / 255, blue: 0xC0 / 255)
-    static let muted = Color(red: 0x8D / 255, green: 0x8A / 255, blue: 0x80 / 255)
-
-    static func title(_ size: CGFloat) -> Font { .system(size: size, weight: .semibold, design: .serif) }
-    static let meta = Font.system(size: 11, design: .serif).italic()
-    static let eyebrow = Font.system(size: 8.5, weight: .semibold)
+/// The plate's type and grid. Its fonts are fixed sizes: the widget is one drawing on a design grid.
+private extension Plate {
+    static func title(_ size: CGFloat) -> Font { .drawing(size: size, weight: .semibold, design: .serif) }
+    static let meta = Font.drawing(size: 11, design: .serif).italic()
+    static let eyebrow = Font.drawing(size: 8.5, weight: .semibold)
 
     /// Where text starts: 23pt inside the inset frame line.
     static let textInset: CGFloat = 30
@@ -182,7 +176,7 @@ private struct PlateFrame: View {
         GeometryReader { proxy in
             let w = proxy.size.width, h = proxy.size.height
             ZStack {
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: Radius.widgetInset, style: .continuous)
                     .stroke(Plate.sage, lineWidth: 0.6)
                     .opacity(0.7)
                     .padding(7)

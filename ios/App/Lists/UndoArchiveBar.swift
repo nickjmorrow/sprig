@@ -1,3 +1,4 @@
+import SharedUI
 import SprigCore
 import SwiftUI
 
@@ -10,7 +11,7 @@ struct UndoArchiveBar: View {
         ZStack {
             if let archived = engine.lastArchived {
                 bar(archived)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .enters(from: .bottom)
                     .task(id: archived.id) {
                         // Only a timer that ran out hides it; a copy of the bar leaving the screen
                         // (another tab, a pushed reader) cancels its task and must not.
@@ -21,24 +22,24 @@ struct UndoArchiveBar: View {
                     }
             }
         }
-        .animation(.snappy(duration: 0.25), value: engine.lastArchived)
+        .animate(value: engine.lastArchived)
     }
 
     private func bar(_ archived: ArchivedStory) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Space.m) {
             Image(systemName: "archivebox.fill")
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(ThemeColor.accent)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Archived")
                     .font(.subheadline.weight(.semibold))
                 Text(archived.item.displayTitle)
                     .font(.footnote)
-                    .foregroundStyle(Theme.dim)
+                    .foregroundStyle(ThemeColor.dim)
                     .lineLimit(1)
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: Space.s)
             Button { engine.undoArchive() } label: {
-                Text("Undo").padding(.vertical, 8).padding(.horizontal, 6).contentShape(Rectangle())
+                Text("Undo").padding(.vertical, Space.s).padding(.horizontal, 6).contentShape(Rectangle())
             }
             .font(.subheadline.weight(.semibold))
             .buttonStyle(.borderless)
@@ -47,12 +48,12 @@ struct UndoArchiveBar: View {
         .padding(.leading, 14)
         .padding(.trailing, 10)
         .padding(.vertical, 6)
-        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .onTapGesture {} // The bar itself swallows taps, so none reach the row underneath.
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.line.opacity(0.5)))
-        .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
-        .padding(.horizontal, 12)
-        .padding(.bottom, 8)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(ThemeColor.line.opacity(0.5)))
+        .shadow(color: ThemeOverlay.shadowColor.opacity(0.3), radius: 12, y: 4)
+        .padding(.horizontal, Space.m)
+        .padding(.bottom, Space.s)
     }
 }

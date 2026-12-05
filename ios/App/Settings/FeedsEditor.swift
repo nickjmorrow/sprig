@@ -1,3 +1,4 @@
+import SharedUI
 import SprigCore
 import SwiftUI
 
@@ -26,16 +27,16 @@ struct FeedsEditor: View {
                     }
                 }
                 if let error {
-                    Text(error).foregroundStyle(.red).font(.footnote)
+                    Text(error).foregroundStyle(ThemeColor.danger).textRole(.footnote)
                 }
             }
             Section {
                 ForEach(feeds) { feed in
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(feed.title ?? feed.url).foregroundStyle(Theme.text)
+                        Text(feed.title ?? feed.url).foregroundStyle(ThemeColor.text)
                         Text(feed.lastError ?? feed.site ?? feed.url)
-                            .font(.caption)
-                            .foregroundStyle(feed.lastError == nil ? Theme.dim : .red)
+                            .textRole(.caption)
+                            .foregroundStyle(feed.lastError == nil ? ThemeColor.dim : ThemeColor.danger)
                             .lineLimit(1)
                     }
                 }
@@ -45,7 +46,7 @@ struct FeedsEditor: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Theme.bg)
+        .background(ThemeColor.background)
         .navigationTitle("Feeds")
         .onAppear(perform: load)
         .onChange(of: engine.lastSync) { load() }

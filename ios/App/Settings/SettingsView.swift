@@ -1,3 +1,4 @@
+import SharedUI
 import SprigCore
 import SwiftUI
 
@@ -30,10 +31,10 @@ struct SettingsView: View {
                     if engine.isSyncing {
                         ProgressView()
                     } else if let error = engine.lastError {
-                        Text(error).foregroundStyle(.red).font(.footnote)
+                        Text(error).foregroundStyle(ThemeColor.danger).textRole(.footnote)
                     } else if let lastSync = engine.lastSync {
                         Text("Synced \(lastSync.formatted(.relative(presentation: .named)))")
-                            .foregroundStyle(Theme.dim).font(.footnote)
+                            .foregroundStyle(ThemeColor.dim).textRole(.footnote)
                     }
                 }
                 Section {
@@ -42,7 +43,7 @@ struct SettingsView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(Theme.bg)
+            .background(ThemeColor.background)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -56,7 +57,7 @@ struct SettingsView: View {
             }
             .onAppear(perform: load)
         }
-        .presentationBackground(Theme.bg)
+        .presentationBackground(ThemeColor.background)
     }
 
     private func load() {

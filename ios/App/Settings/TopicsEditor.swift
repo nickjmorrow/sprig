@@ -1,3 +1,4 @@
+import SharedUI
 import SprigCore
 import SwiftUI
 
@@ -19,7 +20,7 @@ struct TopicsEditor: View {
                         renaming = topic
                         renameText = topic
                     }
-                    .foregroundStyle(Theme.text)
+                    .foregroundStyle(ThemeColor.text)
                     #if os(macOS)
                     .buttonStyle(.plain)
                     #endif
@@ -36,11 +37,11 @@ struct TopicsEditor: View {
                 }
             }
             if let error {
-                Text(error).foregroundStyle(.red).font(.footnote)
+                Text(error).foregroundStyle(ThemeColor.danger).textRole(.footnote)
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Theme.bg)
+        .background(ThemeColor.background)
         .navigationTitle("Topics")
         .toolbar {
             #if os(iOS)

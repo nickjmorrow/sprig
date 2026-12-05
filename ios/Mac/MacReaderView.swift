@@ -1,3 +1,4 @@
+import SharedUI
 import SprigCore
 import SwiftUI
 
@@ -18,17 +19,17 @@ struct MacReaderView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            Theme.bg.ignoresSafeArea()
+            ThemeColor.background.view.ignoresSafeArea()
             if let item {
                 content(item)
                 progressBar
             }
         }
         .overlay(alignment: .topTrailing) {
-            if let item { controls(item).padding(.top, 8).padding(.trailing, 16) }
+            if let item { controls(item).padding(.top, Space.s).padding(.trailing, Space.l) }
         }
         .sheet(isPresented: $editingTopics) {
-            if let item { TopicsSheet(item: item) }
+            if let item { TopicsSheet(item: item).sharedTheme(.sprig) }
         }
         .task { await observe() }
         .onDisappear(perform: leave)
@@ -53,16 +54,16 @@ struct MacReaderView: View {
     private var progressBar: some View {
         GeometryReader { proxy in
             Rectangle()
-                .fill(Theme.accent)
+                .fill(ThemeColor.accent)
                 .frame(width: proxy.size.width * progress, height: 2)
-                .animation(.linear(duration: 0.2), value: progress)
+                .animate(Motion.press, value: progress)
         }
         .frame(height: 2)
     }
 
     /// The story's controls: a small pill at the article's top right, in place of a window toolbar.
     private func controls(_ item: Item) -> some View {
-        HStack(spacing: 2) {
+        HStack(spacing: Space.xxs) {
             if item.kind == .article {
                 Menu {
                     Button("Smaller Text", systemImage: "textformat.size.smaller") { fontStep = max(fontStep - 1, 0) }
@@ -77,7 +78,7 @@ struct MacReaderView: View {
                 .help("Text Size")
             }
             Button { engine.update(item, PatchChanges(favorite: !item.favorite)) } label: {
-                pillIcon(item.favorite ? "star.fill" : "star").foregroundStyle(item.favorite ? Theme.star : Theme.dim)
+                pillIcon(item.favorite ? "star.fill" : "star").foregroundStyle(item.favorite ? ThemeColor.record : ThemeColor.dim)
             }
             .help(item.favorite ? "Unstar" : "Star")
             if item.location != .archive {
@@ -105,16 +106,16 @@ struct MacReaderView: View {
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .fixedSize()
-        .foregroundStyle(Theme.dim)
+        .foregroundStyle(ThemeColor.dim)
         .padding(.horizontal, 6)
         .padding(.vertical, 3)
         .background(.regularMaterial, in: Capsule())
-        .overlay(Capsule().strokeBorder(Theme.line.opacity(0.5)))
+        .overlay(Capsule().strokeBorder(ThemeColor.line.opacity(0.5)))
     }
 
     private func pillIcon(_ systemName: String) -> some View {
         Image(systemName: systemName)
-            .font(.system(size: 14, weight: .medium))
+            .font(.body.weight(.medium))
             .frame(width: 30, height: 26)
             .contentShape(Rectangle())
     }
@@ -171,11 +172,11 @@ private struct LinkOnlyView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(item.displaySite).font(.footnote.weight(.semibold)).foregroundStyle(Theme.dim)
+            Text(item.displaySite).font(.footnote.weight(.semibold)).foregroundStyle(ThemeColor.dim)
             Text(item.displayTitle)
                 .font(.system(.title, design: .serif, weight: .bold))
-                .foregroundStyle(Theme.text)
-            Text(message).font(.callout).foregroundStyle(Theme.dim)
+                .foregroundStyle(ThemeColor.text)
+            Text(message).textRole(.callout).foregroundStyle(ThemeColor.dim)
             if item.status == .pending {
                 ProgressView().controlSize(.small)
             } else {
@@ -190,7 +191,7 @@ private struct LinkOnlyView: View {
             }
             Spacer()
         }
-        .padding(32)
+        .padding(Space.xxl)
         .frame(maxWidth: 640, maxHeight: .infinity, alignment: .topLeading)
         .frame(maxWidth: .infinity)
     }
