@@ -1,23 +1,18 @@
 import Foundation
 import GRDB
 
-/// Full-text search inside one tab: every word of the query must appear somewhere in the
-/// story's title, author, site, excerpt or article text, ignoring case, accents and markup.
+/// Full-text search: every term must appear somewhere in the story's title, author, site,
+/// excerpt or article text, and no excluded one may, ignoring case, accents and markup.
 enum Search {
     private static let fields = ["title", "author", "site", "excerpt", "contentHtml"]
 
-    static func terms(in query: String) -> [String] {
-        query.split(whereSeparator: \.isWhitespace).map(String.init)
-    }
-
-    /// The tab's stories that match every term, each with the passage of its article (or
+    /// The stories (in one tab, or all) that match every term, each with the passage of its article (or
     /// excerpt) around the first match, if the match is there and not only in the title.
     /// SQL's LIKE narrows the rows cheaply; the check on the plain text then drops matches
     /// that were only inside tags.
-    static func matches(_ db: Database, location: Location, terms: [String]) throws -> [String: String?] {
-        var request = Item
-            .select(fields.map { Column($0) } + [Column("id")])
-            .filter(Column("location") == location.rawValue && Column("deleted") == false)
+    static func matches(_ db: Database, location: Location?, terms: [String], excluded: [String] = []) throws -> [String: String?] {
+        var request = Item.select(fields.map { Column($0) } + [Column("id")]).filter(Column("deleted") == false)
+        if let location { request = request.filter(Column("location") == location.rawValue) }
         for term in terms {
             let pattern = "%" + escapeLike(term) + "%"
             var matches = fields.map { Column($0).like(pattern, escape: "\\") }
@@ -31,7 +26,7 @@ enum Search {
             let body = plainText(fromHTML: row["contentHtml"] ?? "")
             let excerpt: String = row["excerpt"] ?? ""
             let text = fields.dropLast().map { row[$0] ?? "" }.joined(separator: "\n") + "\n" + body
-            guard terms.allSatisfy({ text.range(of: $0, options: matchOptions) != nil }) else { continue }
+            guard terms.allSatisfy({ text.range(of: $0, options: matchOptions) != nil }), excluded.allSatisfy({ text.range(of: $0, options: matchOptions) == nil }) else { continue }
             found[row["id"]] = passage(in: body, around: terms) ?? passage(in: excerpt, around: terms)
         }
         return found

@@ -46,14 +46,17 @@ public struct ItemFilter: Equatable, Codable, Sendable {
     }
 
     public func matches(_ item: Item) -> Bool {
-        guard item.location == location, !item.deleted, range.contains(item.minutes) else { return false }
+        item.location == location && passesBar(item)
+    }
+
+    /// The time range, topic, kind and favorites, whatever tab the item is in.
+    func passesBar(_ item: Item) -> Bool {
+        guard !item.deleted, range.contains(item.minutes) else { return false }
         if favoritesOnly && !item.favorite { return false }
         if let topic, !item.topics.contains(topic) { return false }
         if let kind, item.kind != kind { return false }
         return true
     }
 
-    public var searchTerms: [String] { Search.terms(in: query) }
-    public var isSearching: Bool { !searchTerms.isEmpty
-    }
+    public var isSearching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
 }

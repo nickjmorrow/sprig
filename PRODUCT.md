@@ -30,7 +30,7 @@ Built for one reader. Topics come from his own short list (assigned by Claude), 
 
 ## Capabilities and Constraints
 
-- Filters: time range (Any, Under 5, 5–15, 15–30, 30+), topic chips, Videos (YouTube links, timed by the video's length and watched on YouTube), favorites (Archive), full-text search within a tab.
+- Filters: time range (Any, Under 5, 5–15, 15–30, 30+), topic chips, Videos (YouTube links, timed by the video's length and watched on YouTube), favorites (Archive), search that reads plain sentences without a model ("videos around 20 minutes about using LLMs", "unread articles from last week, longest first") and shows what it understood as removable chips; words it doesn't recognise are looked for in the text.
 - Actions: archive, keep (Feed → Inbox), move to Inbox, star, mark unread, open original, edit an item's topics.
 - Nothing archives itself: a story read to the end stays where it is, marked Read, until he archives it, with the Archive button at the end of the article or the one in the toolbar. Every archive shows an Undo bar for 8 seconds.
 - Statuses an item can show: pending (being fetched), ready, failed (couldn't fetch), web only (paywall or too short; opens the page, and its row says Link only). Feed posts that failed or are web only are left out of the Feed.

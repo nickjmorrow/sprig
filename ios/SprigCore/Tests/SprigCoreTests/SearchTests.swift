@@ -102,3 +102,41 @@ private func search(_ store: LocalStore, _ query: String, in location: Location 
     let passage = Search.passage(in: text, around: ["evals"])!
     #expect(passage.hasPrefix("Evals word") && passage.hasSuffix("word…") && passage.count <= 221)
 }
+
+@Test func searchReadsRulesAndWordsTogether() throws {
+    let store = try LocalStore.inMemory()
+    var talk = searchItem("talk", title: "Using LLMs in production", topics: ["AI"])
+    talk.kind = .video
+    talk.minutes = 20
+    talk.site = "youtube.com"
+    var keynote = searchItem("keynote", title: "Using LLMs at scale")
+    keynote.kind = .video
+    keynote.minutes = 65
+    var essay = searchItem("essay", title: "Using LLMs for search", body: "<p>Words about retrieval.</p>")
+    essay.minutes = 20
+    let archived = searchItem("archived", title: "Using LLMs, a history", location: .archive)
+    try store.upsert([talk, keynote, essay, archived])
+    try store.setTopics(["AI"])
+
+    #expect(try search(store, "videos around 20 minutes about using LLMs") == ["talk"])
+    #expect(try search(store, "videos") == ["keynote", "talk"])
+    #expect(try search(store, "llms not videos") == ["essay"])
+    #expect(try search(store, "llms -retrieval") == ["keynote", "talk"])
+    #expect(try search(store, "-retrieval") == ["keynote", "talk"])
+    #expect(try search(store, "AI") == ["talk"])
+    #expect(try search(store, "on youtube") == ["talk"])
+    #expect(try search(store, "llms in archive") == ["archived"])
+    #expect(try search(store, "llms everywhere") == ["archived", "essay", "keynote", "talk"])
+    #expect(try search(store, "\"videos\"").isEmpty)
+
+    // A length in the search wins over the bar's time range; without one the bar still applies.
+    var filter = ItemFilter(location: .inbox, range: .under5)
+    filter.query = "videos over an hour"
+    #expect(try store.items(filter).map(\.id) == ["keynote"])
+    filter.query = "videos"
+    #expect(try store.items(filter).isEmpty)
+    filter = ItemFilter(location: .inbox)
+    filter.query = "videos longest"
+    #expect(try store.items(filter).map(\.id) == ["keynote", "talk"])
+    #expect(try store.parse("on youtube").chips.map(\.label) == ["From youtube.com"])
+}

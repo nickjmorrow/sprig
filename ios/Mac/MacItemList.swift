@@ -12,6 +12,8 @@ struct MacItemList: View {
     @State private var topics: [String] = []
     @State private var filter: ItemFilter
     @State private var searchText = ""
+    /// What the search means, read again on every keystroke so the chips never lag behind the text.
+    @State private var parsed = ParsedQuery()
     @State private var hasLoaded = false
     @FocusState private var searchFieldFocus: Bool
     @AppStorage private var savedFilter: String
@@ -37,7 +39,7 @@ struct MacItemList: View {
     var body: some View {
         List(selection: $selection) {
             ForEach(items) { item in
-                ItemRow(item: item, searchTerms: filter.searchTerms)
+                ItemRow(item: item, searchTerms: parsed.terms)
                     .tag(item.id)
                     .contextMenu { menu(for: item) }
             }
@@ -46,7 +48,14 @@ struct MacItemList: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             VStack(spacing: 0) {
                 searchField
-                FilterBar(filter: $filter, topics: chipTopics, showsFavorites: location == .archive)
+                if parsed.hasRules {
+                    QueryChips(chips: parsed.chips) { searchText = $0.removed(from: searchText) }
+                        .padding(.top, 8)
+                }
+                FilterBar(
+                    filter: $filter, topics: chipTopics, showsFavorites: location == .archive,
+                    isLengthFromSearch: parsed.setsLength
+                )
             }
             .background(.bar)
         }
@@ -54,6 +63,7 @@ struct MacItemList: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { UndoArchiveBar() }
         .navigationTitle(title)
         .onChange(of: searchFieldFocus) { isSearchFocused = searchFieldFocus }
+        .onChange(of: searchText) { parsed = (try? engine.store.parse(searchText)) ?? ParsedQuery() }
         .task(id: searchText) { await applySearch() }
         .task(id: filter) { await observe() }
         .onChange(of: filter) { saveFilter() }
@@ -127,7 +137,7 @@ struct MacItemList: View {
     }
 
     private var emptyMessage: String {
-        if filter.isSearching { return "No stories in this tab match your search." }
+        if filter.isSearching { return parsed.scope == nil ? "No stories in this tab match your search." : "No stories match your search." }
         if filter.range != .any || filter.topic != nil || filter.kind != nil || filter.favoritesOnly { return "Nothing matches this filter." }
         switch location {
         case .inbox: return "Share a link to Sprig to save it here."
@@ -138,7 +148,7 @@ struct MacItemList: View {
 
     @ViewBuilder
     private func menu(for item: Item) -> some View {
-        switch location {
+        switch item.location { // not the tab's: a search can show stories from another tab
         case .inbox:
             Button("Archive", systemImage: "archivebox") { engine.archive(item) }
         case .feed:

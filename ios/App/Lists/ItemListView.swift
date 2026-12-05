@@ -12,6 +12,8 @@ struct ItemListView: View {
     @State private var topics: [String] = []
     @State private var filter: ItemFilter
     @State private var searchText = ""
+    /// The plain words of the search, for rows to pick out; the rest of it was read as rules.
+    @State private var searchTerms: [String] = []
     @State private var showingSettings = false
     /// False until the first read from the database, so a full list never flashes its empty state.
     @State private var hasLoaded = false
@@ -40,7 +42,7 @@ struct ItemListView: View {
             List {
                 ForEach(items) { item in
                     // A hidden link under the row keeps the tap target without List's chevron.
-                    ItemRow(item: item, searchTerms: filter.searchTerms)
+                    ItemRow(item: item, searchTerms: searchTerms)
                         .background { NavigationLink(value: item) { EmptyView() }.opacity(0) }
                         .contextMenu { Button("Copy Link", systemImage: "link") { copyLink(to: item) } }
                         .swipeActions(edge: .leading) { leadingSwipe(item) }
@@ -206,6 +208,7 @@ struct ItemListView: View {
         if !searchText.isEmpty { try? await Task.sleep(for: .milliseconds(250)) }
         guard !Task.isCancelled else { return }
         filter.query = searchText
+        searchTerms = (try? engine.store.parse(searchText))?.terms ?? []
     }
 
     private func loadTopics() {

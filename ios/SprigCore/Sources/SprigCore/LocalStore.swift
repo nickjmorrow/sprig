@@ -105,27 +105,51 @@ public final class LocalStore: Sendable {
         ].map { Column($0) } + [SQL("'' AS contentHtml")]
     }
 
-    static func fetchItems(_ db: Database, _ filter: ItemFilter) throws -> [Item] {
-        var request = Item
-            .select(listColumns)
-            .filter(Column("location") == filter.location.rawValue && Column("deleted") == false)
-            .order(Column("savedAt").desc)
-        if filter.location == .feed {
-            // A feed post Sprig couldn't read is only a link; it stays out of the way. Saved ones still show.
-            request = request.filter([Status.ready.rawValue, Status.pending.rawValue].contains(Column("status")))
+    static func fetchItems(_ db: Database, _ filter: ItemFilter, now: Date = Date()) throws -> [Item] {
+        let parsed = QueryParser.parse(filter.query, vocabulary: try vocabulary(db), now: now)
+        var request = Item.select(listColumns).filter(Column("deleted") == false).order(Column("savedAt").desc)
+        // The search can name another tab, or all of them.
+        var location: Location? = filter.location
+        if let scope = parsed.scope {
+            if case let .tab(named) = scope { location = named } else { location = nil }
         }
+        if let location { request = request.filter(Column("location") == location.rawValue) }
+        // A feed post Sprig couldn't read is only a link; it stays out of the way. Saved ones still show.
+        let isReadable = [Status.ready.rawValue, Status.pending.rawValue].contains(Column("status"))
+        request = request.filter(Column("location") != Location.feed.rawValue || isReadable)
         if filter.favoritesOnly {
             request = request.filter(Column("favorite") == true)
         }
-        let terms = Search.terms(in: filter.query)
-        guard !terms.isEmpty else { return try request.fetchAll(db).filter(filter.matches) }
+        // Where the search says a length or a kind outright, it wins over the bar's setting for the same thing.
+        var bar = filter
+        if parsed.setsLength { bar.range = .any }
+        if !parsed.kinds.isEmpty { bar.kind = nil }
+        let passes = { (item: Item) in bar.passesBar(item) && parsed.matches(item) }
+        guard !parsed.terms.isEmpty || !parsed.excludedTerms.isEmpty else {
+            return parsed.sorted(try request.fetchAll(db).filter(passes))
+        }
         // While searching, a list item's excerpt is the passage that matched, for the row to show.
-        let matches = try Search.matches(db, location: filter.location, terms: terms)
-        return try request.filter(keys: Array(matches.keys)).fetchAll(db).filter(filter.matches).map { item in
+        let matches = try Search.matches(db, location: location, terms: parsed.terms, excluded: parsed.excludedTerms)
+        let found = try request.filter(keys: Array(matches.keys)).fetchAll(db).filter(passes).map { item in
             var item = item
-            item.excerpt = (matches[item.id] ?? nil) ?? ""
+            if !parsed.terms.isEmpty { item.excerpt = (matches[item.id] ?? nil) ?? "" }
             return item
         }
+        return parsed.sorted(found)
+    }
+
+    /// The topics, sites and authors a search can name.
+    static func vocabulary(_ db: Database) throws -> SearchVocabulary {
+        let topics = try String.fetchOne(db, sql: "SELECT value FROM kv WHERE key = 'topics'")
+            .flatMap { try? JSONDecoder().decode([String].self, from: Data($0.utf8)) } ?? []
+        let sites = try String.fetchAll(db, sql: "SELECT DISTINCT site FROM item WHERE deleted = 0 AND site IS NOT NULL")
+        let authors = try String.fetchAll(db, sql: "SELECT DISTINCT author FROM item WHERE deleted = 0 AND author IS NOT NULL")
+        return SearchVocabulary(topics: topics, sites: sites, authors: authors)
+    }
+
+    /// What a typed search means against this library, for showing as chips.
+    public func parse(_ query: String) throws -> ParsedQuery {
+        try db.read { QueryParser.parse(query, vocabulary: try Self.vocabulary($0)) }
     }
 
     public func items(_ filter: ItemFilter) throws -> [Item] {

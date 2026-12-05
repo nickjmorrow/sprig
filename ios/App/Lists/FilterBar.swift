@@ -6,6 +6,8 @@ struct FilterBar: View {
     @Binding var filter: ItemFilter
     let topics: [String]
     var showsFavorites = false
+    /// The search names a length itself, so the time control is not what decides it.
+    var isLengthFromSearch = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -17,6 +19,8 @@ struct FilterBar: View {
             .pickerStyle(.segmented)
             .labelsHidden()
             .padding(.horizontal, 16)
+            .disabled(isLengthFromSearch)
+            .opacity(isLengthFromSearch ? 0.4 : 1)
             .sensoryFeedback(.selection, trigger: filter.range)
             chips
         }
