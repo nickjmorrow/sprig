@@ -47,6 +47,15 @@ struct SprigApp: App {
         ServerSettings(baseURL: URL(string: server), token: token).save()
     }
     #endif
+
+    /// The on-disk database, or nil with the reason in the log (Console, subsystem com.nicholai.sprig); the app then
+    /// runs from memory, which loses offline changes on quit.
+    private static func logFailure(_ open: () throws -> LocalStore) -> LocalStore? {
+        do { return try open() } catch {
+            Logger(subsystem: "com.nicholai.sprig", category: "store").error("Could not open the database on disk: \(String(describing: error), privacy: .public)")
+            return nil
+        }
+    }
 }
 
 struct RootView: View {
@@ -95,14 +104,5 @@ struct RootView: View {
               let id = url.pathComponents.last, let item = try? engine.store.item(id: id) else { return }
         tab = item.location
         paths[item.location] = [item]
-    }
-
-    /// The on-disk database, or nil with the reason in the log (Console, subsystem com.nicholai.sprig); the app then
-    /// runs from memory, which loses offline changes on quit.
-    private static func logFailure(_ open: () throws -> LocalStore) -> LocalStore? {
-        do { return try open() } catch {
-            Logger(subsystem: "com.nicholai.sprig", category: "store").error("Could not open the database on disk: \(String(describing: error), privacy: .public)")
-            return nil
-        }
     }
 }
