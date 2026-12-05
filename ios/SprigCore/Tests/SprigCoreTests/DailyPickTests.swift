@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 import Testing
 @testable import SprigCore
 
@@ -85,6 +86,27 @@ private func library() -> [Item] {
     let refilled = try store.dailyPick(now: day.addingTimeInterval(120), calendar: utc)
     #expect(!refilled.picks.map(\.item.id).contains(setAside))
     #expect(refilled.picks.count == 3 && refilled.picks[1].slot == .medium)
+}
+
+/// Counts committed writes, to show a call wrote nothing.
+private final class CommitCounter: TransactionObserver, @unchecked Sendable {
+    var commits = 0
+    func observes(eventsOfKind _: DatabaseEventKind) -> Bool { true }
+    func databaseDidChange(with _: DatabaseEvent) {}
+    func databaseDidCommit(_: Database) { commits += 1 }
+    func databaseDidRollback(_: Database) {}
+}
+
+/// Today watches the Inbox, whose query reads the kv table; a pick that wrote on every call set the watch off again,
+/// and the app spun at full CPU.
+@Test func askingAgainForTheSamePickWritesNothing() throws {
+    let store = try LocalStore.inMemory()
+    try store.upsert(library())
+    _ = try store.dailyPick(now: day, calendar: utc)
+    let counter = CommitCounter()
+    store.db.add(transactionObserver: counter)
+    _ = try store.dailyPick(now: day.addingTimeInterval(60), calendar: utc)
+    #expect(counter.commits == 0)
 }
 
 @Test func notNowIsSentAsTheServersField() throws {

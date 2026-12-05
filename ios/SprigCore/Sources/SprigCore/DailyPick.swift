@@ -131,14 +131,20 @@ extension LocalStore {
         let inbox = try items(ItemFilter(location: .inbox))
         let parts = calendar.dateComponents([.year, .month, .day], from: now)
         let today = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+        let saved = try value("dailyPick", as: SavedPick.self)
         var keeping: [Item] = []
-        if let saved = try value("dailyPick", as: SavedPick.self), saved.day == today {
+        if let saved, saved.day == today {
             keeping = saved.ids.compactMap { id in
                 inbox.first { $0.id == id && !$0.deleted && ($0.snoozedUntil ?? .distantPast) <= now }
             }
         }
         let pick = DailyPick(inbox: inbox, now: now, calendar: calendar, keeping: keeping)
-        try setValue(SavedPick(day: today, ids: pick.picks.map(\.item.id)), for: "dailyPick")
+        let picked = SavedPick(day: today, ids: pick.picks.map(\.item.id))
+        // Only a changed pick is written: Today redraws on every write to the Inbox's tables, kv among them, so an
+        // unconditional write here starts that redraw over and over.
+        if picked.day != saved?.day || picked.ids != saved?.ids {
+            try setValue(picked, for: "dailyPick")
+        }
         return pick
     }
 }
