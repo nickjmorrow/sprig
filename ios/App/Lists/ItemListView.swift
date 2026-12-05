@@ -20,6 +20,8 @@ struct ItemListView: View {
     @State private var hasLoaded = false
     /// Stories the time range keeps out of an empty list, offered by its empty state.
     @State private var hiddenByLength = 0
+    /// Stories per topic in this list, for the topic panel.
+    @State private var topicCounts: [String: Int] = [:]
     @FocusState private var isSearching: Bool
     @AppStorage private var savedFilter: String
 
@@ -57,7 +59,7 @@ struct ItemListView: View {
             .safeAreaInset(edge: .top, spacing: 0) {
                 VStack(spacing: 6) {
                     searchRow
-                    FilterBar(filter: $filter, topics: chipTopics, showsFavorites: location == .archive)
+                    FilterBar(filter: $filter, topics: chipTopics, counts: topicCounts, showsFavorites: location == .archive)
                 }
                 .padding(.top, 6)
                 .background(ThemeColor.background)
@@ -126,8 +128,9 @@ struct ItemListView: View {
         .animate(value: isSearching)
     }
 
+    /// His topics, and the tagger's fallback; the bar leaves out any with nothing in this list.
     private var chipTopics: [String] {
-        topics + (items.contains { $0.topics.contains("Other") } || filter.topic == "Other" ? ["Other"] : [])
+        topics + ["Other"]
     }
 
     private var emptyState: some View {
@@ -205,6 +208,7 @@ struct ItemListView: View {
                 for try await latest in engine.store.observe(filter) {
                     items = latest
                     hiddenByLength = latest.isEmpty ? (try? engine.store.countHiddenByTimeRange(filter)) ?? 0 : 0
+                    topicCounts = (try? engine.store.topicCounts(filter)) ?? [:]
                 }
             } catch {
                 try? await Task.sleep(for: .seconds(1))

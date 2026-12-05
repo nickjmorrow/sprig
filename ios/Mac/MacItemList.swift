@@ -18,6 +18,8 @@ struct MacItemList: View {
     @State private var hasLoaded = false
     /// Stories the time range keeps out of an empty list, offered by its empty state.
     @State private var hiddenByLength = 0
+    /// Stories per topic in this list, for the topic panel.
+    @State private var topicCounts: [String: Int] = [:]
     @FocusState private var searchFieldFocus: Bool
     @AppStorage private var savedFilter: String
 
@@ -56,7 +58,7 @@ struct MacItemList: View {
                         .padding(.top, Space.s)
                 }
                 FilterBar(
-                    filter: $filter, topics: chipTopics, showsFavorites: location == .archive,
+                    filter: $filter, topics: chipTopics, counts: topicCounts, showsFavorites: location == .archive,
                     isLengthFromSearch: parsed.setsLength
                 )
             }
@@ -126,8 +128,9 @@ struct MacItemList: View {
         }
     }
 
+    /// His topics, and the tagger's fallback; the bar leaves out any with nothing in this list.
     private var chipTopics: [String] {
-        topics + (items.contains { $0.topics.contains("Other") } || filter.topic == "Other" ? ["Other"] : [])
+        topics + ["Other"]
     }
 
     private var emptyState: some View {
@@ -193,6 +196,7 @@ struct MacItemList: View {
                 for try await latest in engine.store.observe(filter) {
                     items = latest
                     hiddenByLength = latest.isEmpty ? (try? engine.store.countHiddenByTimeRange(filter)) ?? 0 : 0
+                    topicCounts = (try? engine.store.topicCounts(filter)) ?? [:]
                 }
             } catch {
                 try? await Task.sleep(for: .seconds(1))
