@@ -1,3 +1,4 @@
+import SharedUI
 import SprigCore
 import SwiftUI
 import WidgetKit
@@ -20,7 +21,7 @@ struct SprigApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(engine)
-                .tint(Theme.accent)
+                .sharedTheme(.sprig)
                 .task(id: scenePhase) {
                     // Pull every minute while the app is open.
                     while scenePhase == .active && !Task.isCancelled {

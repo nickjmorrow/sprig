@@ -1,3 +1,4 @@
+import SharedUI
 import SprigCore
 import SwiftUI
 
@@ -19,8 +20,8 @@ struct SprigMacApp: App {
         Window("Sprig", id: "main") {
             MacRootView()
                 .environmentObject(engine)
-                .tint(Theme.accent)
                 .frame(minWidth: 900, minHeight: 560)
+                .sharedTheme(.sprig)
                 .task(id: scenePhase) {
                     // Pull every minute while the window is in front.
                     while scenePhase == .active && !Task.isCancelled {
@@ -43,7 +44,8 @@ struct SprigMacApp: App {
         Settings {
             MacSettingsView()
                 .environmentObject(engine)
-                .tint(Theme.accent)
+                // The settings window keeps the system's own ground.
+                .themeOnly(.sprig)
         }
     }
 
