@@ -10,6 +10,8 @@ struct SprigApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        // Where no .sharedTheme reaches (a sheet's ground, a widget's background), Sprig's colors still apply.
+        SharedTheme.appDefault = .sprig
         #if DEBUG
         Self.applyLaunchSettings()
         #endif
@@ -61,7 +63,7 @@ struct SprigApp: App {
 struct RootView: View {
     @EnvironmentObject private var engine: SyncEngine
     /// nil is Today, where the app opens.
-    @State private var tab: Location?
+    @State private var tab: Location? = Self.launchTab
     @State private var paths: [Location: [Item]] = [:]
     @State private var todayPath: [Item] = []
 
@@ -87,6 +89,15 @@ struct RootView: View {
             }
         }
         .onOpenURL(perform: open)
+    }
+
+    /// Simulator runs can open on a tab, for screenshots: SIMCTL_CHILD_SPRIG_TAB=inbox. Today otherwise.
+    private static var launchTab: Location? {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["SPRIG_TAB"].flatMap(Location.init(rawValue:))
+        #else
+        nil
+        #endif
     }
 
     private var isOnAList: Bool {

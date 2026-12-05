@@ -13,7 +13,7 @@ settings:
 packages:
   SprigCore:
     path: SprigCore
-  SharedUI: { url: https://github.com/nickjmorrow/shared-ui, from: 0.5.6 }
+  SharedUI: { url: https://github.com/nickjmorrow/shared-ui, from: 0.5.12 }
 targets:
   Sprig:
     type: application
@@ -120,7 +120,6 @@ targets:
       - path: App/Theme.swift
       - path: App/TopicsSheet.swift
       - path: App/Lists/ItemRow.swift
-      - path: App/Lists/SourceBadge.swift
       - path: App/Lists/FilterBar.swift
       - path: App/Today/PickCard.swift
       - path: App/Lists/QueryChips.swift

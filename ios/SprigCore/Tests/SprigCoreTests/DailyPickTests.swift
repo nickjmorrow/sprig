@@ -66,6 +66,7 @@ private func library() -> [Item] {
         "You're 40% through this one on Philosophy, saved 9 weeks ago.",
         "A video for when you have time, on AI, saved 6 months ago.",
     ])
+    #expect(picks.map(\.savedAgo) == ["Saved 3 days ago", "Saved 9 weeks ago", "Saved 6 months ago"])
 }
 
 @Test func todaysPickStaysPutAndRefillsWhatYouSetAside() throws {

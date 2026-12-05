@@ -11,26 +11,22 @@ struct ItemRow: View {
     private var isHighlighted: Bool { prominence == .increased }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 7) {
-                SourceBadge(site: item.displaySite)
-                Text(item.displaySite)
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(ThemeColor.dim)
-                    .lineLimit(1)
-                Spacer(minLength: 8)
+        VStack(alignment: .leading, spacing: Space.xs) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+                Text(item.displayTitle)
+                    .textRole(.headline)
+                    .foregroundStyle(isFinished ? ThemeColor.dim : ThemeColor.text)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
                 if item.favorite {
+                    Spacer(minLength: 0)
                     Image(systemName: "star.fill")
                         .textRole(.caption)
                         .foregroundStyle(isHighlighted ? ThemeColor.text : ThemeColor.record)
                         .accessibilityLabel("Starred")
                 }
             }
-            Text(item.displayTitle)
-                .textRole(.headline)
-                .foregroundStyle(isFinished ? ThemeColor.dim : ThemeColor.text)
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
             if !searchTerms.isEmpty && !item.excerpt.isEmpty {
                 Text(highlighted(item.excerpt))
                     .textRole(.secondary)
@@ -45,8 +41,12 @@ struct ItemRow: View {
 
     private var isFinished: Bool { item.isFinished }
 
+    /// Where it's from and how long it is, then its topic in the group's colour.
     private var meta: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: Space.xs) {
+            if item.kind == .video { Image(systemName: "play").accessibilityLabel("Video") }
+            Text(item.displaySite).lineLimit(1)
+            Text("·").accessibilityHidden(true)
             switch item.status {
             case .pending:
                 ProgressView().controlSize(.mini)
@@ -55,22 +55,16 @@ struct ItemRow: View {
                 Label("Couldn't fetch", systemImage: "exclamationmark.triangle")
                     .labelStyle(.titleAndIcon)
             case .webOnly where item.kind == .video:
-                Label(item.videoLength, systemImage: "play.fill")
-                    .labelStyle(.titleAndIcon)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(isHighlighted ? ThemeColor.text : ThemeColor.accent)
-                    .monospacedDigit()
+                Text(item.videoLength).monospacedDigit()
             case .webOnly:
                 Label("Link only", systemImage: "link").labelStyle(.titleAndIcon)
             case .ready:
                 readingTime
             }
-            if let topic = item.topics.first {
-                Text("·").accessibilityHidden(true)
-                Text(topic)
-            }
+            Spacer(minLength: Space.s)
+            if let topic = item.topics.first { TopicChip(topic) }
         }
-        .textRole(.secondary)
+        .textRole(.footnote)
         .foregroundStyle(ThemeColor.dim)
         .lineLimit(1)
     }
@@ -85,10 +79,7 @@ struct ItemRow: View {
                 .foregroundStyle(isHighlighted ? ThemeColor.text : ThemeColor.accent)
                 .monospacedDigit()
         } else {
-            Text("\(item.minutes) min")
-                .fontWeight(.semibold)
-                .foregroundStyle(isHighlighted ? ThemeColor.text : ThemeColor.accent)
-                .monospacedDigit()
+            Text("\(item.minutes) min").monospacedDigit().fixedSize()
         }
     }
 

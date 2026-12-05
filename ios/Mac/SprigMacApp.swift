@@ -9,6 +9,8 @@ struct SprigMacApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        // Where no .sharedTheme reaches (a sheet's ground, a widget's background), Sprig's colors still apply.
+        SharedTheme.appDefault = .sprig
         #if DEBUG
         Self.applyLaunchSettings()
         #endif

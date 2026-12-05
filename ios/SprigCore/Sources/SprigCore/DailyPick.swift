@@ -22,6 +22,8 @@ public struct DailyPick: Equatable, Sendable {
         public let item: Item
         public let slot: Slot
         public let reason: String
+        /// "Saved 6 weeks ago", for the card's corner.
+        public let savedAgo: String
         public var id: String { item.id }
     }
 
@@ -60,7 +62,10 @@ public struct DailyPick: Equatable, Sendable {
             take(from: pool)
         }
         picks = chosen
-            .map { Pick(item: $0, slot: Slot(minutes: $0.minutes), reason: Self.reason(for: $0, now: now, calendar: calendar)) }
+            .map {
+                Pick(item: $0, slot: Slot(minutes: $0.minutes), reason: Self.reason(for: $0, now: now, calendar: calendar),
+                     savedAgo: "Saved \(Self.age(of: $0.savedAt, now: now, calendar: calendar))")
+            }
             .enumerated()
             .sorted { ($0.element.slot, $0.offset) < ($1.element.slot, $1.offset) }
             .map(\.element)

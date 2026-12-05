@@ -10,6 +10,7 @@ final class ShareViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        SharedTheme.appDefault = .sprig
         view.backgroundColor = .clear
         let host = UIHostingController(rootView: ShareCard(model: model).themeOnly(.sprig))
         host.view.backgroundColor = .clear

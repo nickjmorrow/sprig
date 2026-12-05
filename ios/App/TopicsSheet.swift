@@ -69,6 +69,8 @@ struct TopicsSheet: View {
 /// Lays chips out in rows, wrapping when a row is full.
 struct FlowLayout: Layout {
     var spacing: CGFloat
+    /// Between rows; the same as `spacing` unless the chips carry their own clear space above and below.
+    var lineSpacing: CGFloat?
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
         let rows = arrange(subviews, width: proposal.width ?? .infinity)
@@ -94,7 +96,7 @@ struct FlowLayout: Layout {
             let size = subviews[index].sizeThatFits(.unspecified)
             if !rows[rows.count - 1].indices.isEmpty, rows[rows.count - 1].width + spacing + size.width > width {
                 let last = rows[rows.count - 1]
-                rows.append(Row(y: last.y + last.height + spacing))
+                rows.append(Row(y: last.y + last.height + (lineSpacing ?? spacing)))
             }
             var row = rows[rows.count - 1]
             row.width += (row.indices.isEmpty ? 0 : spacing) + size.width

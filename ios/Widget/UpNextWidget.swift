@@ -7,6 +7,8 @@ import WidgetKit
 /// opens it in the app's reader.
 @main
 struct UpNextWidget: Widget {
+    init() { SharedTheme.appDefault = .sprig }
+
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "UpNext", provider: PicksProvider()) { entry in
             PicksView(picks: entry.picks)

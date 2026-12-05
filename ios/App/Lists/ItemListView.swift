@@ -44,32 +44,11 @@ struct ItemListView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            List {
-                ForEach(items) { item in
-                    // A hidden link under the row keeps the tap target without List's chevron.
-                    ItemRow(item: item, searchTerms: searchTerms)
-                        .background { NavigationLink(value: item) { EmptyView() }.opacity(0) }
-                        .contextMenu { Button("Copy Link", systemImage: "link") { copyLink(to: item) } }
-                        .swipeActions(edge: .leading) { leadingSwipe(item) }
-                        .swipeActions(edge: .trailing) { trailingSwipe(item) }
-                }
-            }
-            .listStyle(.plain)
-            // One fixed header instead of a navigation bar: search and Settings, then the filters.
-            .safeAreaInset(edge: .top, spacing: 0) {
-                VStack(spacing: 6) {
-                    searchRow
-                    FilterBar(filter: $filter, topics: chipTopics, counts: topicCounts, showsFavorites: location == .archive,
-                              isRangeWidened: isRangeWidened)
-                }
-                .padding(.top, 6)
-                .background(ThemeColor.background)
-            }
-            .overlay {
-                if hasLoaded && items.isEmpty {
-                    emptyState
-                }
-            }
+            list
+            .listStyle(.insetGrouped)
+            .listSectionSpacing(Space.s)
+            .scrollContentBackground(.hidden)
+            .background(ThemeColor.background)
             .navigationTitle(title)
             .toolbar(.hidden, for: .navigationBar)
             .task(id: searchText) { await applySearch() }
@@ -87,6 +66,50 @@ struct ItemListView: View {
                     hasLoaded = true
                 }
             }
+        }
+    }
+
+    private var list: some View {
+        List {
+            // The title, search and filters scroll away with the list, as a large title would.
+            header
+                .listRowInsets(EdgeInsets(top: Space.s, leading: 0, bottom: Space.s, trailing: 0))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            Section {
+                ForEach(items) { item in
+                    // A hidden link under the row keeps the tap target without List's chevron.
+                    ItemRow(item: item, searchTerms: searchTerms)
+                        .background { NavigationLink(value: item) { EmptyView() }.opacity(0) }
+                        .contextMenu { Button("Copy Link", systemImage: "link") { copyLink(to: item) } }
+                        .swipeActions(edge: .leading) { leadingSwipe(item) }
+                        .swipeActions(edge: .trailing) { trailingSwipe(item) }
+                        .listRowBackground(Rectangle().fill(ThemeColor.card))
+                }
+                if hasLoaded && items.isEmpty {
+                    emptyState
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                }
+            }
+        }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: Space.m) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).textRole(.display).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: Space.s)
+                if hasLoaded {
+                    Text(items.count, format: .number)
+                        .textRole(.figureMedium)
+                        .foregroundStyle(ThemeColor.dim)
+                        .accessibilityLabel("\(items.count) stories")
+                }
+            }
+            searchRow
+            FilterBar(filter: $filter, topics: chipTopics, counts: topicCounts, showsFavorites: location == .archive,
+                      isRangeWidened: isRangeWidened)
         }
     }
 
@@ -120,7 +143,6 @@ struct ItemListView: View {
                     .frame(width: 40, height: 40)
             }
         }
-        .padding(.horizontal, Space.l)
         .animate(value: isSearching)
     }
 
@@ -131,7 +153,8 @@ struct ItemListView: View {
 
     private var emptyState: some View {
         EmptyState(emptyTitle, systemImage: emptySymbol, message: emptyMessage)
-            .padding(.top, 180)
+            .padding(.top, Space.xxl)
+            .frame(maxWidth: .infinity)
             .allowsHitTesting(false)
     }
 

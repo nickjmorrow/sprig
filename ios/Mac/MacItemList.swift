@@ -61,6 +61,8 @@ struct MacItemList: View {
                     filter: $filter, topics: chipTopics, counts: topicCounts, showsFavorites: location == .archive,
                     isLengthFromSearch: parsed.setsLength, isRangeWidened: isRangeWidened
                 )
+                .padding(.horizontal, Space.l)
+                .padding(.vertical, Space.m)
             }
             .background(.bar)
         }
