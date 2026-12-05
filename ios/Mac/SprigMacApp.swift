@@ -1,3 +1,4 @@
+import os
 import SharedUI
 import SprigCore
 import SwiftUI
@@ -11,7 +12,7 @@ struct SprigMacApp: App {
         #if DEBUG
         Self.applyLaunchSettings()
         #endif
-        guard let store = (try? Self.openStore()) ?? (try? LocalStore.inMemory()) else {
+        guard let store = Self.logFailure({ try Self.openStore() }) ?? (try? LocalStore.inMemory()) else {
             fatalError("Sprig could not open a database, on disk or in memory.")
         }
         _engine = StateObject(wrappedValue: SyncEngine(store: store, settings: { ServerSettings.load(from: .standard) }))
@@ -56,7 +57,7 @@ struct SprigMacApp: App {
             .url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
             .appending(path: "Sprig", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return try LocalStore.onDisk(path: folder.appending(path: "sprig.sqlite").path())
+        return try LocalStore.onDisk(at: folder.appending(path: "sprig.sqlite"))
     }
 
     #if DEBUG
@@ -67,4 +68,13 @@ struct SprigMacApp: App {
         ServerSettings(baseURL: URL(string: server), token: token).save(to: .standard)
     }
     #endif
+
+    /// The on-disk database, or nil with the reason in the log (Console, subsystem com.nicholai.sprig); the app then
+    /// runs from memory, which loses offline changes on quit.
+    private static func logFailure(_ open: () throws -> LocalStore) -> LocalStore? {
+        do { return try open() } catch {
+            Logger(subsystem: "com.nicholai.sprig", category: "store").error("Could not open the database on disk: \(String(describing: error), privacy: .public)")
+            return nil
+        }
+    }
 }

@@ -20,9 +20,9 @@ import Testing
 }
 
 @Test func sharedDatabaseWorksFromTwoProcesses() throws {
-    let path = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).sqlite").path()
-    let app = try LocalStore.onDisk(path: path)
-    let shareExtension = try LocalStore.onDisk(path: path)
+    let file = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).sqlite")
+    let app = try LocalStore.onDisk(at: file)
+    let shareExtension = try LocalStore.onDisk(at: file)
     let share = try shareExtension.enqueueShare(url: URL(string: "https://example.com/a")!)
     #expect(share.id != nil)
     #expect(try app.pendingShares().map(\.url) == ["https://example.com/a"])

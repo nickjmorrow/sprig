@@ -40,14 +40,15 @@ public final class LocalStore: Sendable {
         guard let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID) else {
             throw CocoaError(.fileNoSuchFile)
         }
-        return try onDisk(path: container.appending(path: "sprig.sqlite").path())
+        return try onDisk(at: container.appending(path: "sprig.sqlite"))
     }
 
-    /// WAL with a busy timeout, so the app and the share extension can write the same file.
-    public static func onDisk(path: String) throws -> LocalStore {
+    /// WAL with a busy timeout, so the app and the share extension can write the same file. The path is decoded:
+    /// `path()` alone percent-encodes it, and "Application%20Support" is a folder that doesn't exist.
+    public static func onDisk(at url: URL) throws -> LocalStore {
         var configuration = Configuration()
         configuration.busyMode = .timeout(5)
-        return try LocalStore(db: DatabasePool(path: path, configuration: configuration))
+        return try LocalStore(db: DatabasePool(path: url.path(percentEncoded: false), configuration: configuration))
     }
 
     private static var migrator: DatabaseMigrator {

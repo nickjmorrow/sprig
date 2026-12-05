@@ -1,3 +1,4 @@
+import os
 import SharedUI
 import SprigCore
 import SwiftUI
@@ -12,7 +13,7 @@ struct SprigApp: App {
         #if DEBUG
         Self.applyLaunchSettings()
         #endif
-        guard let store = (try? LocalStore.shared()) ?? (try? LocalStore.inMemory()) else {
+        guard let store = Self.logFailure({ try LocalStore.shared() }) ?? (try? LocalStore.inMemory()) else {
             fatalError("Sprig could not open a database, on disk or in memory.")
         }
         _engine = StateObject(wrappedValue: SyncEngine(store: store, settings: { ServerSettings.load() }))
@@ -94,5 +95,14 @@ struct RootView: View {
               let id = url.pathComponents.last, let item = try? engine.store.item(id: id) else { return }
         tab = item.location
         paths[item.location] = [item]
+    }
+
+    /// The on-disk database, or nil with the reason in the log (Console, subsystem com.nicholai.sprig); the app then
+    /// runs from memory, which loses offline changes on quit.
+    private static func logFailure(_ open: () throws -> LocalStore) -> LocalStore? {
+        do { return try open() } catch {
+            Logger(subsystem: "com.nicholai.sprig", category: "store").error("Could not open the database on disk: \(String(describing: error), privacy: .public)")
+            return nil
+        }
     }
 }
