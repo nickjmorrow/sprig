@@ -18,8 +18,8 @@ struct ItemListView: View {
     @State private var showingSettings = false
     /// False until the first read from the database, so a full list never flashes its empty state.
     @State private var hasLoaded = false
-    /// Stories the time range keeps out of an empty list, offered by its empty state.
-    @State private var hiddenByLength = 0
+    /// The time range would have emptied the list, so it shows every length; the bar says so.
+    @State private var isRangeWidened = false
     /// Stories per topic in this list, for the topic panel.
     @State private var topicCounts: [String: Int] = [:]
     @FocusState private var isSearching: Bool
@@ -59,19 +59,15 @@ struct ItemListView: View {
             .safeAreaInset(edge: .top, spacing: 0) {
                 VStack(spacing: 6) {
                     searchRow
-                    FilterBar(filter: $filter, topics: chipTopics, counts: topicCounts, showsFavorites: location == .archive)
+                    FilterBar(filter: $filter, topics: chipTopics, counts: topicCounts, showsFavorites: location == .archive,
+                              isRangeWidened: isRangeWidened)
                 }
                 .padding(.top, 6)
                 .background(ThemeColor.background)
             }
             .overlay {
                 if hasLoaded && items.isEmpty {
-                    if hiddenByLength > 0 {
-                        LengthHint(hidden: hiddenByLength, kind: filter.kind, range: $filter.range)
-                            .padding(.top, 180)
-                    } else {
-                        emptyState
-                    }
+                    emptyState
                 }
             }
             .navigationTitle(title)
@@ -207,7 +203,7 @@ struct ItemListView: View {
             do {
                 for try await latest in engine.store.observe(filter) {
                     items = latest
-                    hiddenByLength = latest.isEmpty ? (try? engine.store.countHiddenByTimeRange(filter)) ?? 0 : 0
+                    isRangeWidened = (try? engine.store.isRangeWidened(filter)) ?? false
                     topicCounts = (try? engine.store.topicCounts(filter)) ?? [:]
                 }
             } catch {

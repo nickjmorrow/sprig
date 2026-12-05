@@ -110,7 +110,17 @@ public final class LocalStore: Sendable {
         ].map { Column($0) } + [SQL("'' AS contentHtml")]
     }
 
+    /// The list for a filter. Where the bar's time range alone would empty it (a saved "Under 5" with Videos on, when
+    /// no video runs that short), every length shows instead; `isRangeWidened` says so for the bar to tell him.
     static func fetchItems(_ db: Database, _ filter: ItemFilter, now: Date = Date()) throws -> [Item] {
+        let exact = try fetchExactly(db, filter, now: now)
+        guard exact.isEmpty, filter.range != .any else { return exact }
+        var anyLength = filter
+        anyLength.range = .any
+        return try fetchExactly(db, anyLength, now: now)
+    }
+
+    private static func fetchExactly(_ db: Database, _ filter: ItemFilter, now: Date) throws -> [Item] {
         let parsed = QueryParser.parse(filter.query, vocabulary: try vocabulary(db), now: now)
         var request = Item.select(listColumns).filter(Column("deleted") == false).order(Column("savedAt").desc)
         // The search can name another tab, or all of them.
@@ -161,13 +171,14 @@ public final class LocalStore: Sendable {
         try db.read { try Self.fetchItems($0, filter) }
     }
 
-    /// How many stories the bar's time range is keeping out of this list: an empty list uses it to say they exist
-    /// (a saved "Under 5" left the Videos chip showing nothing, as no video was that short).
-    public func countHiddenByTimeRange(_ filter: ItemFilter) throws -> Int {
-        guard filter.range != .any else { return 0 }
+    /// True when the time range would empty this list, so it shows every length instead.
+    public func isRangeWidened(_ filter: ItemFilter) throws -> Bool {
+        guard filter.range != .any else { return false }
         var anyLength = filter
         anyLength.range = .any
-        return try db.read { try Self.fetchItems($0, anyLength).count - Self.fetchItems($0, filter).count }
+        return try db.read { db in
+            try Self.fetchExactly(db, filter, now: Date()).isEmpty && !Self.fetchExactly(db, anyLength, now: Date()).isEmpty
+        }
     }
 
     public func observe(_ filter: ItemFilter) -> AsyncValueObservation<[Item]> {

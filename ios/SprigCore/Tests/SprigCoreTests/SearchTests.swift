@@ -129,12 +129,15 @@ private func search(_ store: LocalStore, _ query: String, in location: Location 
     #expect(try search(store, "llms everywhere") == ["archived", "essay", "keynote", "talk"])
     #expect(try search(store, "\"videos\"").isEmpty)
 
-    // A length in the search wins over the bar's time range; without one the bar still applies.
+    // A length in the search wins over the bar's time range; without one the bar applies unless it would empty the list.
     var filter = ItemFilter(location: .inbox, range: .under5)
     filter.query = "videos over an hour"
     #expect(try store.items(filter).map(\.id) == ["keynote"])
     filter.query = "videos"
-    #expect(try store.items(filter).isEmpty)
+    #expect(try store.items(filter).map(\.id).sorted() == ["keynote", "talk"])
+    #expect(try store.isRangeWidened(filter))
+    filter.range = .over30
+    #expect(try store.items(filter).map(\.id) == ["keynote"])
     filter = ItemFilter(location: .inbox)
     filter.query = "videos longest"
     #expect(try store.items(filter).map(\.id) == ["keynote", "talk"])

@@ -118,7 +118,7 @@ func makeItem(
 
 /// The Videos chip came up empty because the bar kept its saved "Under 5" time range and no video runs under
 /// five minutes. An empty list now says how many stories the time range hides, so the empty state can offer them.
-@Test func emptyVideosListCountsWhatTheTimeRangeHides() throws {
+@Test func videosWithASavedUnderFiveRangeShowsTheVideos() throws {
     let store = try LocalStore.inMemory()
     let videos = [19, 63, 524].map { minutes in
         var video = makeItem(minutes: minutes)
@@ -127,9 +127,13 @@ func makeItem(
         return video
     }
     try store.upsert(videos + [makeItem(minutes: 3)])
+    // No video runs under 5, so the range would empty the list: every length shows instead, and the bar says so.
     let underFive = ItemFilter(location: .inbox, range: .under5, kind: .video)
-    #expect(try store.items(underFive).isEmpty)
-    #expect(try store.countHiddenByTimeRange(underFive) == 3)
-    #expect(try store.countHiddenByTimeRange(ItemFilter(location: .inbox, range: .over30, kind: .video)) == 1)
-    #expect(try store.countHiddenByTimeRange(ItemFilter(location: .inbox, kind: .video)) == 0)
+    #expect(try store.items(underFive).count == 3)
+    #expect(try store.isRangeWidened(underFive))
+    // A range that leaves something keeps applying.
+    let overThirty = ItemFilter(location: .inbox, range: .over30, kind: .video)
+    #expect(try store.items(overThirty).map(\.minutes).sorted() == [63, 524])
+    #expect(try !store.isRangeWidened(overThirty))
+    #expect(try store.items(ItemFilter(location: .inbox, range: .under5)).map(\.minutes) == [3])
 }

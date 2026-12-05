@@ -12,6 +12,8 @@ struct FilterBar: View {
     var showsFavorites = false
     /// The search names a length itself, so the time control is not what decides it.
     var isLengthFromSearch = false
+    /// The time range would have emptied this list, so every length shows; a line under the control says so.
+    var isRangeWidened = false
     /// Open or shut stays as he left it, on every list.
     @AppStorage("filter.topicsOpen") private var isOpen = false
 
@@ -28,6 +30,12 @@ struct FilterBar: View {
             .disabled(isLengthFromSearch)
             .opacity(isLengthFromSearch ? 0.4 : 1)
             .sensoryFeedback(.selection, trigger: filter.range)
+            if isRangeWidened {
+                Label("No \(filter.kind == .video ? "videos" : "stories") run \(filter.range.label.lowercased()) min, so every length is shown.",
+                      systemImage: "info.circle")
+                    .textRole(.footnote)
+                    .foregroundStyle(ThemeColor.dim)
+            }
             FlowLayout(spacing: Space.s) {
                 if showsFavorites {
                     FilterChip("Favorites", systemImage: "star.fill", isOn: filter.favoritesOnly) { filter.favoritesOnly.toggle() }

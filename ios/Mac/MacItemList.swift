@@ -16,8 +16,8 @@ struct MacItemList: View {
     /// What the search means, read again on every keystroke so the chips never lag behind the text.
     @State private var parsed = ParsedQuery()
     @State private var hasLoaded = false
-    /// Stories the time range keeps out of an empty list, offered by its empty state.
-    @State private var hiddenByLength = 0
+    /// The time range would have emptied the list, so it shows every length; the bar says so.
+    @State private var isRangeWidened = false
     /// Stories per topic in this list, for the topic panel.
     @State private var topicCounts: [String: Int] = [:]
     @FocusState private var searchFieldFocus: Bool
@@ -59,18 +59,14 @@ struct MacItemList: View {
                 }
                 FilterBar(
                     filter: $filter, topics: chipTopics, counts: topicCounts, showsFavorites: location == .archive,
-                    isLengthFromSearch: parsed.setsLength
+                    isLengthFromSearch: parsed.setsLength, isRangeWidened: isRangeWidened
                 )
             }
             .background(.bar)
         }
         .overlay {
                 if hasLoaded && items.isEmpty {
-                    if hiddenByLength > 0 {
-                        LengthHint(hidden: hiddenByLength, kind: filter.kind, range: $filter.range)
-                    } else {
-                        emptyState
-                    }
+                    emptyState
                 }
             }
         .safeAreaInset(edge: .bottom, spacing: 0) { UndoArchiveBar() }
@@ -195,7 +191,7 @@ struct MacItemList: View {
             do {
                 for try await latest in engine.store.observe(filter) {
                     items = latest
-                    hiddenByLength = latest.isEmpty ? (try? engine.store.countHiddenByTimeRange(filter)) ?? 0 : 0
+                    isRangeWidened = (try? engine.store.isRangeWidened(filter)) ?? false
                     topicCounts = (try? engine.store.topicCounts(filter)) ?? [:]
                 }
             } catch {
