@@ -22,7 +22,8 @@ struct MacTodayList: View {
             } header: {
                 VStack(alignment: .leading, spacing: Space.xxs) {
                     Text("Today").textRole(.title)
-                    Text("Three from your Inbox: one quick, one longer, one for when you have time.")
+                    // A Mac list header keeps to one line.
+                    Text("Three picks from your Inbox, for today.")
                         .textRole(.footnote)
                         .foregroundStyle(ThemeColor.dim)
                 }

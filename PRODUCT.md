@@ -22,6 +22,7 @@ Built for one reader. Topics come from his own short list (assigned by Claude), 
 
 ## Operating Context
 
+- Today, where both apps open: three picks from the Inbox with why each was picked, Not now (two weeks) and Never (archive).
 - Three places: Inbox (things he saved), Feed (new RSS posts, triaged into Inbox or Archive), Archive (done, with favorites).
 - Saving happens from other apps through the Share extension; the app itself is for choosing and reading.
 - Reading happens in a clean article reader (rendered HTML, tweet threads as cards), offline on the phone. PDFs open in the reader as the PDF itself and need the network.
