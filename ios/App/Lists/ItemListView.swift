@@ -18,6 +18,8 @@ struct ItemListView: View {
     @State private var showingSettings = false
     /// False until the first read from the database, so a full list never flashes its empty state.
     @State private var hasLoaded = false
+    /// Stories the time range keeps out of an empty list, offered by its empty state.
+    @State private var hiddenByLength = 0
     @FocusState private var isSearching: Bool
     @AppStorage private var savedFilter: String
 
@@ -60,7 +62,16 @@ struct ItemListView: View {
                 .padding(.top, 6)
                 .background(ThemeColor.background)
             }
-            .overlay { if hasLoaded && items.isEmpty { emptyState } }
+            .overlay {
+                if hasLoaded && items.isEmpty {
+                    if hiddenByLength > 0 {
+                        LengthHint(hidden: hiddenByLength, kind: filter.kind, range: $filter.range)
+                            .padding(.top, 180)
+                    } else {
+                        emptyState
+                    }
+                }
+            }
             .navigationTitle(title)
             .toolbar(.hidden, for: .navigationBar)
             .task(id: searchText) { await applySearch() }
@@ -193,6 +204,7 @@ struct ItemListView: View {
             do {
                 for try await latest in engine.store.observe(filter) {
                     items = latest
+                    hiddenByLength = latest.isEmpty ? (try? engine.store.countHiddenByTimeRange(filter)) ?? 0 : 0
                 }
             } catch {
                 try? await Task.sleep(for: .seconds(1))

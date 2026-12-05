@@ -115,3 +115,21 @@ func makeItem(
     #expect(try store.items(ItemFilter(location: .feed)).map(\.id) == ["readable"])
     #expect(try store.items(ItemFilter(location: .inbox)).map(\.id) == ["saved"])
 }
+
+/// The Videos chip came up empty because the bar kept its saved "Under 5" time range and no video runs under
+/// five minutes. An empty list now says how many stories the time range hides, so the empty state can offer them.
+@Test func emptyVideosListCountsWhatTheTimeRangeHides() throws {
+    let store = try LocalStore.inMemory()
+    let videos = [19, 63, 524].map { minutes in
+        var video = makeItem(minutes: minutes)
+        video.kind = .video
+        video.status = .webOnly
+        return video
+    }
+    try store.upsert(videos + [makeItem(minutes: 3)])
+    let underFive = ItemFilter(location: .inbox, range: .under5, kind: .video)
+    #expect(try store.items(underFive).isEmpty)
+    #expect(try store.countHiddenByTimeRange(underFive) == 3)
+    #expect(try store.countHiddenByTimeRange(ItemFilter(location: .inbox, range: .over30, kind: .video)) == 1)
+    #expect(try store.countHiddenByTimeRange(ItemFilter(location: .inbox, kind: .video)) == 0)
+}

@@ -16,6 +16,8 @@ struct MacItemList: View {
     /// What the search means, read again on every keystroke so the chips never lag behind the text.
     @State private var parsed = ParsedQuery()
     @State private var hasLoaded = false
+    /// Stories the time range keeps out of an empty list, offered by its empty state.
+    @State private var hiddenByLength = 0
     @FocusState private var searchFieldFocus: Bool
     @AppStorage private var savedFilter: String
 
@@ -60,7 +62,15 @@ struct MacItemList: View {
             }
             .background(.bar)
         }
-        .overlay { if hasLoaded && items.isEmpty { emptyState } }
+        .overlay {
+                if hasLoaded && items.isEmpty {
+                    if hiddenByLength > 0 {
+                        LengthHint(hidden: hiddenByLength, kind: filter.kind, range: $filter.range)
+                    } else {
+                        emptyState
+                    }
+                }
+            }
         .safeAreaInset(edge: .bottom, spacing: 0) { UndoArchiveBar() }
         .navigationTitle(title)
         .onChange(of: searchFieldFocus) { isSearchFocused = searchFieldFocus }
@@ -182,6 +192,7 @@ struct MacItemList: View {
             do {
                 for try await latest in engine.store.observe(filter) {
                     items = latest
+                    hiddenByLength = latest.isEmpty ? (try? engine.store.countHiddenByTimeRange(filter)) ?? 0 : 0
                 }
             } catch {
                 try? await Task.sleep(for: .seconds(1))

@@ -156,6 +156,15 @@ public final class LocalStore: Sendable {
         try db.read { try Self.fetchItems($0, filter) }
     }
 
+    /// How many stories the bar's time range is keeping out of this list: an empty list uses it to say they exist
+    /// (a saved "Under 5" left the Videos chip showing nothing, as no video was that short).
+    public func countHiddenByTimeRange(_ filter: ItemFilter) throws -> Int {
+        guard filter.range != .any else { return 0 }
+        var anyLength = filter
+        anyLength.range = .any
+        return try db.read { try Self.fetchItems($0, anyLength).count - Self.fetchItems($0, filter).count }
+    }
+
     public func observe(_ filter: ItemFilter) -> AsyncValueObservation<[Item]> {
         ValueObservation.tracking { try Self.fetchItems($0, filter) }.values(in: db)
     }
