@@ -1,8 +1,10 @@
 #!/bin/sh
-# Everything a change must pass before it's done: formatting and lint for the Python and the Swift, then both test suites.
-# CI runs this same script.
-# Usage: scripts/check          (about a minute from cold, seconds once built)
-#        scripts/check --fast   (format and lint only)
+# Everything a change must pass before it's done: formatting and lint for the Python and the Swift, both test suites,
+# then the iPhone and Mac apps built the way CI builds them (the tests cover SprigCore only; app code compiles here).
+# CI runs this same script, with --no-apps in the job that builds the apps on its own.
+# Usage: scripts/check            (a few minutes from cold, under a minute once built)
+#        scripts/check --fast     (format and lint only)
+#        scripts/check --no-apps  (everything but the app builds)
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -30,5 +32,16 @@ step "Server tests (pytest)"
 
 step "SprigCore tests (Swift Testing)"
 swift test --package-path ios/SprigCore
+
+if [ "${1:-}" != "--no-apps" ]; then
+    step "iPhone app builds (Simulator, as in CI)"
+    ios/scripts/generate-project.sh --quiet
+    (cd ios && xcodebuild -project Sprig.xcodeproj -scheme Sprig -configuration Debug -quiet \
+        -destination 'generic/platform=iOS Simulator' -derivedDataPath build/check CODE_SIGNING_ALLOWED=NO build)
+
+    step "Mac app builds (as in CI)"
+    (cd ios && xcodebuild -project Sprig.xcodeproj -scheme SprigMac -configuration Debug -quiet \
+        -destination 'platform=macOS' -derivedDataPath build/check CODE_SIGNING_ALLOWED=NO build)
+fi
 
 printf '\nAll checks passed.\n'
