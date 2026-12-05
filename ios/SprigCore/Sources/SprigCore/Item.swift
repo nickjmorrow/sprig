@@ -43,6 +43,8 @@ public struct Item: Codable, Identifiable, Hashable, Sendable, FetchableRecord, 
     public var feedId: String?
     public var deleted: Bool
     public var seq: Int
+    /// "Not now" in the daily pick: left out of it until this time.
+    public var snoozedUntil: Date?
 
     public static let databaseTableName = "item"
 
@@ -95,8 +97,11 @@ public struct PatchChanges: Codable, Equatable, Sendable {
     public var favorite: Bool?
     public var progress: Double?
     public var topics: [String]?
+    public var snoozedUntil: Date?
 
-    public init(location: Location? = nil, favorite: Bool? = nil, progress: Double? = nil, topics: [String]? = nil) {
+    public init(location: Location? = nil, favorite: Bool? = nil, progress: Double? = nil, topics: [String]? = nil,
+                snoozedUntil: Date? = nil) {
+        self.snoozedUntil = snoozedUntil
         self.location = location
         self.favorite = favorite
         // The reader's rubber-band bounce reports slightly negative scroll positions.
@@ -107,6 +112,7 @@ public struct PatchChanges: Codable, Equatable, Sendable {
     public func apply(to item: inout Item) {
         if let location { item.location = location }
         if let favorite { item.favorite = favorite }
+        if let snoozedUntil { item.snoozedUntil = snoozedUntil }
         if let progress { item.progress = min(1, max(0, progress)) }
         if let topics {
             item.topics = topics

@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from pydantic import BaseModel, Field, field_validator
+from pydantic import AwareDatetime, BaseModel, Field, field_validator
 
 from sprig.feeds import fetch_feed, parse_feed
 from sprig.store import Store
@@ -41,6 +41,7 @@ class Changes(BaseModel):
     favorite: bool | None = None
     progress: float | None = Field(default=None, ge=0, le=1)
     topics: list[str] | None = Field(default=None, min_length=1, max_length=MAX_TOPICS)
+    snoozed_until: AwareDatetime | None = None  # out of the daily pick until then
 
 
 class Patch(BaseModel):
@@ -137,6 +138,8 @@ def create_app(
             if unknown := [topic for topic in changes["topics"] if topic not in allowed]:
                 raise HTTPException(422, f"unknown topics: {', '.join(unknown)}")
         at = patch.at.astimezone(UTC).isoformat(timespec="milliseconds")
+        if "snoozed_until" in changes:
+            changes["snoozed_until"] = changes["snoozed_until"].astimezone(UTC).isoformat(timespec="milliseconds")
         return Store.public(store.apply_patch(item_id, changes, at))
 
     @app.post("/api/items/{item_id}/retry", dependencies=authed)

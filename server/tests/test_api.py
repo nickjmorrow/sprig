@@ -1,7 +1,10 @@
+import sqlite3
+
 import pytest
 from fastapi.testclient import TestClient
 
 from sprig.api import create_app
+from sprig.store import Store
 
 TOKEN = "secret-token"
 AUTH = {"Authorization": f"Bearer {TOKEN}"}
@@ -150,3 +153,24 @@ def test_retry_failed(api, store, calls):
     store.update_item(item_id, status="failed", last_error="404")
     assert api.post(f"/api/items/{item_id}/retry", headers=AUTH).json()["status"] == "pending"
     assert calls.new_item == 2
+
+
+def test_patch_snoozes_an_item(api):
+    """Not now in the daily pick: a time the item stays out of the pick until, synced like any field."""
+    item_id = save(api, "https://example.com/a").json()["id"]
+    assert save(api, "https://example.com/b").json()["snoozed_until"] is None
+    done = patch(api, item_id, "2026-10-27T10:00:00Z", snoozed_until="2026-11-10T05:00:00-05:00").json()
+    assert done["snoozed_until"] == "2026-11-10T10:00:00.000+00:00"
+    assert patch(api, item_id, "2026-10-27T10:00:00Z", snoozed_until="soon").status_code == 422
+
+
+def test_existing_database_gains_the_snooze_column(tmp_path):
+    path = tmp_path / "old.sqlite"
+    old = sqlite3.connect(path)
+    old.executescript(
+        "CREATE TABLE items (id TEXT PRIMARY KEY, url TEXT NOT NULL, canonical_url TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, location TEXT NOT NULL, status TEXT NOT NULL, title TEXT, author TEXT, site TEXT, published_at TEXT, saved_at TEXT NOT NULL, excerpt TEXT NOT NULL DEFAULT '', content_html TEXT NOT NULL DEFAULT '', word_count INTEGER NOT NULL DEFAULT 0, minutes INTEGER NOT NULL DEFAULT 0, topics TEXT NOT NULL DEFAULT '[]', topics_source TEXT NOT NULL DEFAULT 'claude', favorite INTEGER NOT NULL DEFAULT 0, progress REAL NOT NULL DEFAULT 0, feed_id TEXT, deleted INTEGER NOT NULL DEFAULT 0, deleted_at TEXT, seq INTEGER NOT NULL, source_html TEXT, shared_text TEXT, field_times TEXT NOT NULL DEFAULT '{}', tag_attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT);"
+    )
+    old.close()
+    Store(path)
+    columns = [row[1] for row in sqlite3.connect(path).execute("PRAGMA table_info(items)")]
+    assert "snoozed_until" in columns

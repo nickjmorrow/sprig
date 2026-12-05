@@ -50,28 +50,38 @@ struct SprigApp: App {
 
 struct RootView: View {
     @EnvironmentObject private var engine: SyncEngine
-    @State private var tab = Location.inbox
+    /// nil is Today, where the app opens.
+    @State private var tab: Location?
     @State private var paths: [Location: [Item]] = [:]
+    @State private var todayPath: [Item] = []
 
     var body: some View {
         TabView(selection: $tab) {
-            Tab("Inbox", systemImage: "tray", value: .inbox) {
+            Tab("Today", systemImage: "sun.max", value: Location?.none) {
+                TodayView(path: $todayPath) { tab = .inbox }
+            }
+            Tab("Inbox", systemImage: "tray", value: Location?.some(.inbox)) {
                 ItemListView(location: .inbox, title: "Inbox", path: path(.inbox))
             }
-            Tab("Feed", systemImage: "dot.radiowaves.up.forward", value: .feed) {
+            Tab("Feed", systemImage: "dot.radiowaves.up.forward", value: Location?.some(.feed)) {
                 ItemListView(location: .feed, title: "Feed", path: path(.feed))
             }
-            Tab("Archive", systemImage: "archivebox", value: .archive) {
+            Tab("Archive", systemImage: "archivebox", value: Location?.some(.archive)) {
                 ItemListView(location: .archive, title: "Archive", path: path(.archive))
             }
         }
         // One bar above the tab bar, on the lists only, so it never covers the reader's toolbar.
         .overlay(alignment: .bottom) {
-            if paths[tab, default: []].isEmpty {
+            if isOnAList {
                 UndoArchiveBar().padding(.bottom, 62)
             }
         }
         .onOpenURL(perform: open)
+    }
+
+    private var isOnAList: Bool {
+        guard let tab else { return todayPath.isEmpty }
+        return paths[tab, default: []].isEmpty
     }
 
     private func path(_ location: Location) -> Binding<[Item]> {

@@ -62,7 +62,8 @@ CREATE TABLE IF NOT EXISTS items (
     shared_text TEXT,
     field_times TEXT NOT NULL DEFAULT '{}',
     tag_attempts INTEGER NOT NULL DEFAULT 0,
-    last_error TEXT
+    last_error TEXT,
+    snoozed_until TEXT
 );
 CREATE INDEX IF NOT EXISTS items_seq ON items(seq);
 CREATE INDEX IF NOT EXISTS items_status ON items(status, saved_at);
@@ -97,12 +98,19 @@ class Store:
         self._db.row_factory = sqlite3.Row
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.executescript(SCHEMA)
+        self._add_missing_columns()
         self._db.execute("INSERT OR IGNORE INTO meta (key, value) VALUES ('seq', 0)")
         if self._db.execute("SELECT COUNT(*) FROM topics").fetchone()[0] == 0:
             self._db.executemany(
                 "INSERT INTO topics (name, position) VALUES (?, ?)",
                 [(name, i) for i, name in enumerate(STARTER_TOPICS)],
             )
+
+    def _add_missing_columns(self) -> None:
+        """Columns added after a database was made: CREATE TABLE IF NOT EXISTS leaves an old table as it was."""
+        columns = {row[1] for row in self._db.execute("PRAGMA table_info(items)")}
+        if "snoozed_until" not in columns:  # "Not now" in the daily pick
+            self._db.execute("ALTER TABLE items ADD COLUMN snoozed_until TEXT")
 
     @staticmethod
     def now() -> str:

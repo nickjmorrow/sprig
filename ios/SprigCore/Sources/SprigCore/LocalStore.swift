@@ -92,6 +92,9 @@ public final class LocalStore: Sendable {
                 t.column("value", .text).notNull()
             }
         }
+        migrator.registerMigration("v2-snooze") { db in
+            try db.alter(table: "item") { t in t.add(column: "snoozedUntil", .datetime) }
+        }
         return migrator
     }
 
@@ -102,6 +105,7 @@ public final class LocalStore: Sendable {
         [
             "id", "url", "kind", "location", "status", "title", "author", "site", "publishedAt", "savedAt", "excerpt",
             "wordCount", "minutes", "topics", "topicsSource", "favorite", "progress", "feedId", "deleted", "seq",
+            "snoozedUntil",
         ].map { Column($0) } + [SQL("'' AS contentHtml")]
     }
 
@@ -192,14 +196,14 @@ public final class LocalStore: Sendable {
 
     // MARK: Sync bookkeeping
 
-    private func value<T: Codable>(_ key: String, as _: T.Type) throws -> T? {
+    func value<T: Codable>(_ key: String, as _: T.Type) throws -> T? {
         try db.read { db in
             guard let text = try String.fetchOne(db, sql: "SELECT value FROM kv WHERE key = ?", arguments: [key]) else { return nil }
             return try JSONDecoder().decode(T.self, from: Data(text.utf8))
         }
     }
 
-    private func setValue<T: Codable>(_ value: T, for key: String) throws {
+    func setValue<T: Codable>(_ value: T, for key: String) throws {
         let text = String(decoding: try JSONEncoder().encode(value), as: UTF8.self)
         try db.write { db in
             try db.execute(sql: "INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)", arguments: [key, text])

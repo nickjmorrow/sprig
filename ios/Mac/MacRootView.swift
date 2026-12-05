@@ -2,11 +2,12 @@ import SharedUI
 import SprigCore
 import SwiftUI
 
-/// Sidebar (Inbox, Feed, Archive), the story list, and the reader.
+/// Sidebar (Today, Inbox, Feed, Archive), the story list, and the reader.
 struct MacRootView: View {
     @EnvironmentObject private var engine: SyncEngine
     @Environment(\.openSettings) private var openSettings
-    @State private var location: Location? = .inbox
+    /// The sidebar's choice: Today, where the app opens, or a place.
+    @State private var section: SidebarSection? = .today
     @State private var selectedID: Item.ID?
     @State private var items: [Item] = []
     @State private var isSearchFocused = false
@@ -17,25 +18,34 @@ struct MacRootView: View {
         NavigationSplitView {
             sidebar
         } content: {
-            MacItemList(location: location ?? .inbox, selection: $selectedID, items: $items, isSearchFocused: $isSearchFocused)
-                .id(location)
-                .navigationSplitViewColumnWidth(min: 300, ideal: 360, max: 520)
+            Group {
+                if case let .place(location) = section {
+                    MacItemList(location: location, selection: $selectedID, items: $items, isSearchFocused: $isSearchFocused)
+                        .id(location)
+                } else {
+                    MacTodayList(selection: $selectedID, items: $items)
+                }
+            }
+            .navigationSplitViewColumnWidth(min: 300, ideal: 360, max: 520)
         } detail: {
             detail
         }
         // The Story menu's single-key shortcuts would otherwise fire while typing a search.
         .focusedSceneValue(\.storyActions, isSearchFocused ? nil : actions)
-        .onChange(of: location) { selectedID = nil }
+        .onChange(of: section) { selectedID = nil }
         .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in
             isConfigured = ServerSettings.load(from: .standard).isConfigured
         }
     }
 
     private var sidebar: some View {
-        List(selection: $location) {
-            SidebarRow(title: "Inbox", systemImage: "tray", location: .inbox, countsUnread: true).tag(Location.inbox)
-            SidebarRow(title: "Feed", systemImage: "dot.radiowaves.up.forward", location: .feed, countsUnread: true).tag(Location.feed)
-            SidebarRow(title: "Archive", systemImage: "archivebox", location: .archive, countsUnread: false).tag(Location.archive)
+        List(selection: $section) {
+            Label("Today", systemImage: "sun.max").tag(SidebarSection.today)
+            SidebarRow(title: "Inbox", systemImage: "tray", location: .inbox, countsUnread: true).tag(SidebarSection.place(.inbox))
+            SidebarRow(title: "Feed", systemImage: "dot.radiowaves.up.forward", location: .feed, countsUnread: true)
+                .tag(SidebarSection.place(.feed))
+            SidebarRow(title: "Archive", systemImage: "archivebox", location: .archive, countsUnread: false)
+                .tag(SidebarSection.place(.archive))
         }
         .navigationSplitViewColumnWidth(min: 170, ideal: 190, max: 260)
         .toolbar(removing: .sidebarToggle)
@@ -101,6 +111,11 @@ struct MacRootView: View {
         let target = index + offset
         if items.indices.contains(target) { selectedID = items[target].id }
     }
+}
+
+enum SidebarSection: Hashable {
+    case today
+    case place(Location)
 }
 
 /// A sidebar entry, with a count of the stories you haven't finished where that means something.

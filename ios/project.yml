@@ -123,6 +123,7 @@ targets:
       - path: App/Lists/SourceBadge.swift
       - path: App/Lists/FilterBar.swift
       - path: App/Lists/LengthHint.swift
+      - path: App/Today/PickCard.swift
       - path: App/Lists/QueryChips.swift
       - path: App/Lists/UndoArchiveBar.swift
       - path: App/Settings/TopicsEditor.swift
