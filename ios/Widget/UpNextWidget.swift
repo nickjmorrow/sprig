@@ -10,7 +10,9 @@ struct UpNextWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "UpNext", provider: PicksProvider()) { entry in
             PicksView(picks: entry.picks)
-                .containerBackground(Plate.ink, for: .widget)
+                // The background is drawn apart from the view, so it needs the theme itself: without it plateInk
+                // isn't found and SharedUI's missing-colour magenta shows instead.
+                .containerBackground(for: .widget) { Plate.ink.view.themeOnly(.sprig) }
                 .themeOnly(.sprig)
         }
         .configurationDisplayName("Up next")
