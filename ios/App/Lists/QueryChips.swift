@@ -8,14 +8,12 @@ struct QueryChips: View {
     let onRemove: (ParsedQuery.Chip) -> Void
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                ForEach(chips) { chip in
-                    FilterChip(chip.label, trailingSystemImage: "xmark", isOn: true, look: .soft) { onRemove(chip) }
+        // A shared filter bar: the chips scroll in one row and pad themselves to the screen's gutters.
+        FilterBar {
+            ForEach(chips) { chip in
+                FilterChip(chip.label, trailingSystemImage: "xmark", isOn: true, look: .soft) { onRemove(chip) }
                     .accessibilityLabel("Remove \(chip.label)")
-                }
             }
-            .padding(.horizontal, Space.l)
         }
     }
 }

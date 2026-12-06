@@ -2,10 +2,10 @@ import SharedUI
 import SprigCore
 import SwiftUI
 
-/// The filters above every list: every topic at once, coloured by its group and in the groups' order, each with how
-/// many stories it holds here; then Videos and the reading time (and Favorites in the Archive). The caller sets the
-/// horizontal padding.
-struct FilterBar: View {
+/// The filters above every list, in two shared `FilterBar`s: every topic at once, coloured by its group and in the
+/// groups' order, each with how many stories it holds here; then Videos and the reading time (and Favorites in the
+/// Archive). The caller sets the horizontal padding.
+struct ListFilters: View {
     @Binding var filter: ItemFilter
     let topics: [String]
     /// Stories per topic with the rest of the filter as it is; a topic with none here is left out.
@@ -20,7 +20,7 @@ struct FilterBar: View {
         VStack(alignment: .leading, spacing: Space.l) {
             VStack(alignment: .leading, spacing: Space.xs) {
                 SectionLabel("Topics")
-                FlowLayout(spacing: Space.s, lineSpacing: Self.chipLineSpacing) {
+                FilterBar {
                     ForEach(TopicGroup.grouped(shownTopics).flatMap(\.topics), id: \.self) { topic in
                         FilterChip(topic, detail: counts[topic].map(String.init), isOn: filter.topic == topic) {
                             filter.topic = filter.topic == topic ? nil : topic
@@ -32,7 +32,7 @@ struct FilterBar: View {
             }
             VStack(alignment: .leading, spacing: Space.xs) {
                 SectionLabel("Format & length")
-                FlowLayout(spacing: Space.s, lineSpacing: Self.chipLineSpacing) {
+                FilterBar {
                     if showsFavorites {
                         FilterChip("Favorites", systemImage: "star", isOn: filter.favoritesOnly, look: .outlined) {
                             filter.favoritesOnly.toggle()
@@ -58,20 +58,29 @@ struct FilterBar: View {
                 }
             }
         }
+        .filterBarStyle(WrappingFilterBarStyle())
         .frame(maxWidth: .infinity, alignment: .leading)
     }
-
-    // An iPhone chip is 44 pt tall with 6 pt of clear space above and below the drawn chip, which is gap enough.
-    #if os(iOS)
-    private static let chipLineSpacing: CGFloat = 0
-    #else
-    private static let chipLineSpacing: CGFloat = Space.s
-    #endif
 
     /// The topics with something in this list, plus the one in use even if it has nothing now.
     private var shownTopics: [String] {
         topics.filter { counts[$0, default: 0] > 0 || $0 == filter.topic }
     }
+}
+
+/// Sprig's filter bar: every chip in view, wrapping onto more lines, instead of one row that scrolls (direction A
+/// shows all the topics at once). It draws only the chips: Sprig's bars have no sort, count or Clear.
+struct WrappingFilterBarStyle: FilterBarStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        FlowLayout(spacing: Self.lineSpacing) { configuration.chips }
+    }
+
+    // An iPhone chip's tap target is 44 pt tall around a smaller drawn chip, which leaves gap enough between lines.
+    #if os(iOS)
+    private static let lineSpacing: CGFloat = 0
+    #else
+    private static let lineSpacing: CGFloat = Space.s
+    #endif
 }
 
 /// A story's topic as a tag, in its group's colour.

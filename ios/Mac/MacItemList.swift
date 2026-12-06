@@ -58,7 +58,7 @@ struct MacItemList: View {
                     QueryChips(chips: parsed.chips) { searchText = $0.removed(from: searchText) }
                         .padding(.top, Space.s)
                 }
-                FilterBar(
+                ListFilters(
                     filter: $filter, topics: chipTopics, counts: topicCounts, showsFavorites: location == .archive,
                     isLengthFromSearch: parsed.setsLength, isRangeWidened: isRangeWidened
                 )

@@ -120,7 +120,7 @@ targets:
       - path: App/Theme.swift
       - path: App/TopicsSheet.swift
       - path: App/Lists/ItemRow.swift
-      - path: App/Lists/FilterBar.swift
+      - path: App/Lists/ListFilters.swift
       - path: App/Today/PickCard.swift
       - path: App/Lists/QueryChips.swift
       - path: App/Lists/UndoArchiveBar.swift

@@ -109,7 +109,7 @@ struct ItemListView: View {
                 }
             }
             searchRow
-            FilterBar(filter: $filter, topics: chipTopics, counts: topicCounts, showsFavorites: location == .archive,
+            ListFilters(filter: $filter, topics: chipTopics, counts: topicCounts, showsFavorites: location == .archive,
                       isRangeWidened: isRangeWidened)
         }
     }
