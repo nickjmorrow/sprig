@@ -19,7 +19,8 @@ struct TopicsSheet: View {
                         FilterChip(topic, isOn: selected.contains(topic)) { toggle(topic) }
                     }
                 }
-                .filterBarStyle(WrappingFilterBarStyle())
+                .filterBarStyle(.wrapping)
+                .filterBarGutter(0)
                 .padding(20)
                 Text("Pick up to \(Self.maxTopics).")
                     .textRole(.footnote).foregroundStyle(ThemeColor.dim)

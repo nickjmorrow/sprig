@@ -58,7 +58,8 @@ struct ListFilters: View {
                 }
             }
         }
-        .filterBarStyle(WrappingFilterBarStyle())
+        .filterBarStyle(.wrapping)
+        .filterBarGutter(0)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -66,21 +67,6 @@ struct ListFilters: View {
     private var shownTopics: [String] {
         topics.filter { counts[$0, default: 0] > 0 || $0 == filter.topic }
     }
-}
-
-/// Sprig's filter bar: every chip in view, wrapping onto more lines, instead of one row that scrolls (direction A
-/// shows all the topics at once). It draws only the chips: Sprig's bars have no sort, count or Clear.
-struct WrappingFilterBarStyle: FilterBarStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        FlowLayout(spacing: Self.lineSpacing) { configuration.chips }
-    }
-
-    // An iPhone chip's tap target is 44 pt tall around a smaller drawn chip, which leaves gap enough between lines.
-    #if os(iOS)
-    private static let lineSpacing: CGFloat = 0
-    #else
-    private static let lineSpacing: CGFloat = Space.s
-    #endif
 }
 
 /// A story's topic as a tag, in its group's colour.
