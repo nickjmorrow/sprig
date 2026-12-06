@@ -13,7 +13,7 @@ settings:
 packages:
   SprigCore:
     path: SprigCore
-  SharedUI: { url: https://github.com/nickjmorrow/shared-ui, from: 0.5.19 }
+  SharedUI: { url: https://github.com/nickjmorrow/shared-ui, from: 0.6.1 }
 targets:
   Sprig:
     type: application
