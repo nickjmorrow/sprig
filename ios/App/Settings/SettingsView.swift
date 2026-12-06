@@ -46,14 +46,12 @@ struct SettingsView: View {
             .background(ThemeColor.background)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        save()
-                        dismiss()
-                        Task { await engine.sync() }
-                    }
-                }
+            .sheetActions {
+                dismiss()
+            } onDone: {
+                save()
+                dismiss()
+                Task { await engine.sync() }
             }
             .onAppear(perform: load)
         }

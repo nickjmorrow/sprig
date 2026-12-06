@@ -196,7 +196,7 @@ struct ItemListView: View {
         switch location {
         case .inbox:
             Button { engine.archive(item) } label: { Label("Archive", systemImage: "archivebox") }
-                .tint(ThemeExtra("indigo"))
+                .tint(ThemeColor.warning)
         case .feed:
             Button { engine.update(item, PatchChanges(location: .inbox)) } label: { Label("Keep", systemImage: "tray.and.arrow.down") }
                 .tint(Theme.accent)
@@ -216,7 +216,7 @@ struct ItemListView: View {
             .tint(Theme.star)
         case .feed:
             Button { engine.archive(item) } label: { Label("Archive", systemImage: "archivebox") }
-                .tint(ThemeExtra("indigo"))
+                .tint(ThemeColor.warning)
         }
     }
 

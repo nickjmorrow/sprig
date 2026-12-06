@@ -18,11 +18,15 @@ struct PickCard: View {
             HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                 if let topic = item.topics.first { TopicChip(topic) }
                 Spacer(minLength: Space.s)
-                Text("\(pick.savedAgo) · \(item.minutes) min")
-                    .textRole(.footnote)
-                    .monospacedDigit()
-                    .foregroundStyle(ThemeColor.dim)
-                    .lineLimit(1)
+                // Beside a long topic there may be no room for when it was saved; the length always shows.
+                ViewThatFits {
+                    Text("\(pick.savedAgo) · \(item.minutes) min")
+                    Text("\(item.minutes) min")
+                }
+                .textRole(.footnote)
+                .monospacedDigit()
+                .foregroundStyle(ThemeColor.dim)
+                .lineLimit(1)
             }
             VStack(alignment: .leading, spacing: Space.xs) {
                 Text(item.displayTitle)
@@ -58,9 +62,10 @@ struct PickCard: View {
     private var actions: some View {
         HStack(spacing: Space.s) {
             if item.isFinished {
-                Label("Read", systemImage: "checkmark.circle.fill")
-                    .textRole(.callout)
-                    .foregroundStyle(ThemeColor.done)
+                HStack(spacing: Space.s) {
+                    CheckCircle(isDone: true)
+                    Text("Read").textRole(.callout).foregroundStyle(ThemeColor.done)
+                }
                 Spacer(minLength: 0)
                 Button("Archive", systemImage: "archivebox", action: never)
                     .buttonStyle(.secondary)

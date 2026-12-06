@@ -38,15 +38,11 @@ struct TopicsSheet: View {
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        engine.update(item, PatchChanges(topics: selected))
-                        dismiss()
-                    }
-                    .disabled(selected.isEmpty || selected == item.topics)
-                }
+            .sheetActions(doneTitle: "Save", doneDisabled: selected.isEmpty || selected == item.topics) {
+                dismiss()
+            } onDone: {
+                engine.update(item, PatchChanges(topics: selected))
+                dismiss()
             }
         }
         #if os(iOS)
