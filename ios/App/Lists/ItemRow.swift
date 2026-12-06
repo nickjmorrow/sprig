@@ -10,7 +10,15 @@ struct ItemRow: View {
     @Environment(\.backgroundProminence) private var prominence
     private var isHighlighted: Bool { prominence == .increased }
 
+    /// In the shared row frame, so its padding matches every other row; in a `List`, give it
+    /// `.listRowInsets(EdgeInsets())` so the frame's padding is the only padding.
     var body: some View {
+        ListRowFrame {
+            content
+        }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                 Text(item.displayTitle)
@@ -35,7 +43,6 @@ struct ItemRow: View {
             }
             meta
         }
-        .padding(.vertical, Space.s)
         .accessibilityElement(children: .combine)
     }
 

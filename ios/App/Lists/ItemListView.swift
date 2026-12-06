@@ -85,6 +85,7 @@ struct ItemListView: View {
                         .swipeActions(edge: .leading) { leadingSwipe(item) }
                         .swipeActions(edge: .trailing) { trailingSwipe(item) }
                         .listRowBackground(Rectangle().fill(ThemeColor.card))
+                        .listRowInsets(EdgeInsets())
                 }
                 if hasLoaded && items.isEmpty {
                     emptyState

@@ -47,6 +47,7 @@ struct MacItemList: View {
                 ItemRow(item: item, searchTerms: parsed.terms)
                     .tag(item.id)
                     .contextMenu { menu(for: item) }
+                    .listRowInsets(EdgeInsets())
             }
         }
         .listStyle(.inset)
