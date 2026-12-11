@@ -87,7 +87,7 @@ public struct DailyPick: Equatable, Sendable {
         return pow(draw, 1 / ((1 + daysOld / 14) * started))
     }
 
-    private static func fnv1a(_ text: String) -> UInt64 {
+    static func fnv1a(_ text: String) -> UInt64 {
         text.utf8.reduce(0xCBF2_9CE4_8422_2325) { ($0 ^ UInt64($1)) &* 0x100_0000_01B3 }
     }
 

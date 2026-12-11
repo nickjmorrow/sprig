@@ -1,42 +1,41 @@
 import Foundation
 
-/// What the home-screen widget shows: Inbox items you've started, then random ones you haven't.
+/// What the home-screen widget shows: a few unread Inbox stories drawn at random, the same all day and new the next.
+///
+/// The draw is pure random: every unread story (not started, and ready to read and not set aside, as
+/// `DailyPick.canPick` says) gets a score from the day and its own id, and the highest come first. So reloads keep the order, and archiving one
+/// story moves the rest up without reshuffling them.
 public struct WidgetPicks: Equatable, Sendable {
-    public var continueReading: [Item]
-    public var suggestions: [Item]
+    public var items: [Item]
 
     /// Below this, an opened article only bounced a little: it counts as not started.
     public static let startedProgress = 0.03
+    /// The most any widget shows (large).
+    public static let size = 7
 
-    public init(continueReading: [Item], suggestions: [Item]) {
-        self.continueReading = continueReading
-        self.suggestions = suggestions
+    public init(items: [Item]) {
+        self.items = items
     }
 
-    /// Started items come most recently touched first: the server gives every change, saved
-    /// progress included, a new seq. Suggestions skip items still fetching or that failed.
-    public init(inbox: [Item], seed: UInt64) {
-        continueReading = inbox
-            .filter { $0.progress >= Self.startedProgress }
-            .sorted { $0.seq > $1.seq }
-        var generator = SeededGenerator(seed: seed)
-        suggestions = inbox
-            .filter { $0.progress < Self.startedProgress && ($0.status == .ready || $0.status == .webOnly) }
-            .shuffled(using: &generator)
+    public init(inbox: [Item], now: Date, calendar: Calendar = .current) {
+        let seed = UInt64(bitPattern: Int64(calendar.startOfDay(for: now).timeIntervalSince1970))
+        items = inbox
+            .filter { $0.progress < Self.startedProgress && DailyPick.canPick($0, now: now) }
+            .map { (item: $0, score: Self.score(of: $0.id, seed: seed)) }
+            .sorted { $0.score > $1.score }
+            .prefix(Self.size)
+            .map(\.item)
     }
 
-    /// Fits a widget with room for `rows` items: started ones first, but with two or more rows,
-    /// one is kept for a suggestion when there is one.
-    public func limited(to rows: Int) -> WidgetPicks {
-        let suggestionRows = rows > 1 && !suggestions.isEmpty ? 1 : 0
-        let started = Array(continueReading.prefix(rows - suggestionRows))
-        return WidgetPicks(continueReading: started, suggestions: Array(suggestions.prefix(rows - started.count)))
+    static func score(of id: String, seed: UInt64) -> UInt64 {
+        var generator = SeededGenerator(seed: seed ^ DailyPick.fnv1a(id))
+        return generator.next()
     }
 }
 
 extension LocalStore {
-    public func widgetPicks(seed: UInt64) throws -> WidgetPicks {
-        WidgetPicks(inbox: try items(ItemFilter(location: .inbox)), seed: seed)
+    public func widgetPicks(now: Date) throws -> WidgetPicks {
+        WidgetPicks(inbox: try items(ItemFilter(location: .inbox)), now: now)
     }
 }
 
