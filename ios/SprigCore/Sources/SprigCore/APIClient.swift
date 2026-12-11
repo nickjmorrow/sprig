@@ -1,4 +1,5 @@
 import Foundation
+import SharedLog
 
 public enum APIError: LocalizedError, Equatable {
     case notConfigured
@@ -8,6 +9,16 @@ public enum APIError: LocalizedError, Equatable {
         switch self {
         case .notConfigured: "Add the server address and token in Settings."
         case let .http(status, message): message.isEmpty ? "The server answered \(status)." : message
+        }
+    }
+}
+
+/// For the log: the status alone, never the server's message.
+extension APIError: LogKind {
+    public var logKind: String {
+        switch self {
+        case .notConfigured: "APIError.notConfigured"
+        case let .http(status, _): "APIError.http \(status)"
         }
     }
 }

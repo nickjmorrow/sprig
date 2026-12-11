@@ -1,4 +1,5 @@
 import Foundation
+import SharedLog
 
 /// Keeps the phone's copy and the server in step: sends queued shares and changes, then pulls
 /// everything that changed since the last pull.
@@ -33,10 +34,12 @@ public final class SyncEngine: ObservableObject {
         defer { isSyncing = false }
         // Each phase runs even if an earlier one failed, so one stuck send can't stop the pull.
         var problems: [String] = []
-        for phase in [sendShares, sendPatches] {
+        let phases: [(StaticString, () async throws -> [String])] = [("sending shares", sendShares), ("sending changes", sendPatches)]
+        for (what, phase) in phases {
             do {
                 problems += try await phase()
             } catch {
+                AppLog.sync.failed(what, error)
                 problems.append(error.localizedDescription)
             }
         }
@@ -44,6 +47,7 @@ public final class SyncEngine: ObservableObject {
             try await pullChanges()
             lastSync = Date()
         } catch {
+            AppLog.sync.failed("pulling changes", error)
             problems.append(error.localizedDescription)
         }
         lastError = problems.first
@@ -61,6 +65,7 @@ public final class SyncEngine: ObservableObject {
         do {
             try await pullChanges()
         } catch {
+            AppLog.sync.failed("pulling changes", error)
             lastError = error.localizedDescription
         }
     }
@@ -80,6 +85,7 @@ public final class SyncEngine: ObservableObject {
             try store.change(item.id, changes)
             syncSoon()
         } catch {
+            AppLog.store.failed("saving a change", id: item.id, error)
             lastError = error.localizedDescription
         }
     }
@@ -115,6 +121,7 @@ public final class SyncEngine: ObservableObject {
             do {
                 try store.upsert([try await api.createItem(url: url)])
             } catch where Self.isPermanent(error) {
+                AppLog.sync.failed("sending share", id: share.id.map { "\($0)" }, error)
                 rejected.append("Couldn't save \(share.url): \(error.localizedDescription)")
             }
             try store.removeShare(share)
@@ -129,6 +136,7 @@ public final class SyncEngine: ObservableObject {
             do {
                 accepted = try await api.patch(id: patch.itemId, changes: patch.changes, at: patch.at)
             } catch where Self.isPermanent(error) {
+                AppLog.sync.failed("sending change", id: patch.itemId, error)
                 // A 404 means the item is gone on the server; the pull removes it here too.
                 if case APIError.http(404, _) = error {} else { rejected.append(error.localizedDescription) }
             }
