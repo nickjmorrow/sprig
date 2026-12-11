@@ -47,24 +47,16 @@ struct PicksProvider: TimelineProvider {
 
 struct PicksView: View {
     let picks: WidgetPicks
-    /// The app's plate icon for the element mark; a widget can't load the app icon itself.
-    private let icon = Image("Plate")
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
         switch family {
         case .systemSmall:
-            WidgetFrame("Up next", element: .earth, icon: icon, size: .small) { rows(2, style: .compact) }
+            WidgetFrame("Up next", element: .earth, size: .small) { rows(2, style: .compact) }
         case .systemMedium:
-            // The mark in a column leaves the full height for four rows.
-            WidgetFrame(element: .earth, icon: icon, size: .medium) {
-                VStack(alignment: .leading, spacing: 6) {
-                    WidgetEyebrow("Up next")
-                    rows(4, style: .single)
-                }
-            }
+            WidgetFrame("Up next", element: .earth, size: .medium) { rows(4, style: .single) }
         default:
-            WidgetFrame("Up next", element: .earth, icon: icon, size: .large) { rows(WidgetPicks.size, style: .stacked) }
+            WidgetFrame("Up next", element: .earth, size: .large) { rows(WidgetPicks.size, style: .stacked) }
         }
     }
 
@@ -106,7 +98,7 @@ private struct PickRow: View {
             Group {
                 if style == .compact {
                     (item.shortTime.map { meta("\($0) · ") } ?? Text(""))
-                        + Text(item.headline).font(Plate.title(13.5)).foregroundStyle(PlateInk.bone)
+                        + Text(item.headline).font(Plate.title(13)).foregroundStyle(PlateInk.bone)
                 } else {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         if style == .stacked {
