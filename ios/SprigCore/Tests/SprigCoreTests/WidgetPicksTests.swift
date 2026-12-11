@@ -105,3 +105,27 @@ private func picks(_ inbox: [Item], at date: Date = noon) -> [String] {
     #expect(withLead.first == "short")
     #expect(Array(withLead.dropFirst()) == Array(picks(long).prefix(WidgetPicks.size - 1)))
 }
+
+@Test func aTweetsHeadlineDropsThePostersName() {
+    var tweet = makeItem(id: "t")
+    tweet.kind = .tweet
+    tweet.author = "Ada Lane"
+    tweet.title = "Ada Lane: Most of the work is deciding what not to build"
+    #expect(tweet.headline == "Most of the work is deciding what not to build")
+    tweet.title = "Someone else: quoted words"
+    #expect(tweet.headline == "Someone else: quoted words")
+    var article = makeItem(id: "a")
+    article.author = "Ada Lane"
+    article.title = "Ada Lane: A memoir"
+    #expect(article.headline == "Ada Lane: A memoir")
+}
+
+@Test func aTweetsHeadlineKeepsItsTitleWhenThereIsNothingToDrop() {
+    var tweet = makeItem(id: "t")
+    tweet.kind = .tweet
+    tweet.title = "Ada Lane: words"
+    #expect(tweet.headline == "Ada Lane: words")
+    tweet.author = "Ada Lane"
+    tweet.title = "Ada Lane: "
+    #expect(tweet.headline == "Ada Lane: ")
+}

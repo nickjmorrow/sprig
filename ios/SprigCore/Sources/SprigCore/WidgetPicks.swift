@@ -43,6 +43,16 @@ public struct WidgetPicks: Equatable, Sendable {
 }
 
 extension Item {
+    /// The title as a widget row shows it. A tweet's title leads with the poster's name ("Ada: the tweet"), which the
+    /// row has no room to repeat: the words after it say what the tweet is.
+    public var headline: String {
+        guard kind == .tweet, let author, !author.isEmpty, let title, title.hasPrefix("\(author): ") else {
+            return displayTitle
+        }
+        let rest = title.dropFirst(author.count + 2)
+        return rest.isEmpty ? displayTitle : String(rest)
+    }
+
     /// How long it takes to get through, compact for a widget row: "6m", "1h 5m", "2h". A video's length is how long
     /// it runs; everything else's is the server's reading time (words at 238 a minute). Nil when there's no telling: a
     /// link-only page (its few words say nothing about the page) or no time at all.

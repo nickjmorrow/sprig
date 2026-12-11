@@ -106,7 +106,7 @@ private struct PickRow: View {
             Group {
                 if style == .compact {
                     (item.shortTime.map { meta("\($0) · ") } ?? Text(""))
-                        + Text(item.displayTitle).font(Plate.title(13.5)).foregroundStyle(PlateInk.bone)
+                        + Text(item.headline).font(Plate.title(13.5)).foregroundStyle(PlateInk.bone)
                 } else {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         if style == .stacked {
@@ -115,7 +115,7 @@ private struct PickRow: View {
                                 meta(source).lineLimit(1)
                             }
                         } else {
-                            title(14)
+                            title(13)
                         }
                         if let widestTime {
                             ZStack(alignment: .trailing) {
@@ -128,7 +128,7 @@ private struct PickRow: View {
                     }
                 }
             }
-            .lineLimit(style == .compact ? 2 : 1)
+            .lineLimit(style == .compact ? 3 : 1)
             .truncationMode(.tail)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .contentShape(Rectangle())
@@ -140,7 +140,7 @@ private struct PickRow: View {
     }
 
     private func title(_ size: CGFloat) -> some View {
-        Text(item.displayTitle).font(Plate.title(size)).foregroundStyle(PlateInk.bone)
+        Text(item.headline).font(Plate.title(size)).foregroundStyle(PlateInk.bone)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
