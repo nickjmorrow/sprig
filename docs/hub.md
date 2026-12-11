@@ -37,10 +37,11 @@ Spike, 2026-10-27: the only keyless source of later tweets was the embedded-time
 A native Mac reader (`ios/Mac`), same server and sync as the iPhone app. Build and install:
 
 ```bash
-cd ios && scripts/generate-project.sh
-xcodebuild -project Sprig.xcodeproj -scheme SprigMac -configuration Release -destination 'platform=macOS' -derivedDataPath build/mac build
-osascript -e 'quit app "Sprig"'; rm -rf /Applications/Sprig.app; ditto build/mac/Build/Products/Release/Sprig.app /Applications/Sprig.app
+scripts/install-mac   # builds SprigMac (Release) and installs it; never quits or replaces a running Sprig
 ```
+
+With Sprig running, the build is staged beside it as `/Applications/.Sprig.app.staged`; it goes in the next time
+`scripts/install-mac` runs with Sprig closed.
 
 Make it a token with `uv run sprig token add mac` on the hub host, then **restart the server** (`launchctl kickstart -k gui/$(id -u)/com.nicholai.sprig`): it reads `tokens.json` only at startup. Paste the token into Sprig → Settings (⌘,).
 
