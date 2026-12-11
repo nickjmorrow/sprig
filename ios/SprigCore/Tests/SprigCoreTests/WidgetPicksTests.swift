@@ -9,8 +9,9 @@ private let utc: Calendar = {
     return calendar
 }()
 
-private func item(_ id: String, progress: Double = 0, status: Status = .ready) -> Item {
-    var item = makeItem(id: id)
+private func item(_ id: String, progress: Double = 0, status: Status = .ready, minutes: Int = 10, kind: Kind = .article) -> Item {
+    var item = makeItem(id: id, minutes: minutes)
+    item.kind = kind
     item.progress = progress
     item.status = status
     return item
@@ -56,10 +57,51 @@ private func picks(_ inbox: [Item], at date: Date = noon) -> [String] {
         item.status = status
         return item.shortTime
     }
-    #expect(timed(6) == "6 min")
-    #expect(timed(1, kind: .tweet) == "1 min")
-    #expect(timed(65, kind: .video, status: .webOnly) == "1 hr 5 min")
-    #expect(timed(120, kind: .video, status: .webOnly) == "2 hr")
+    #expect(timed(6) == "6m")
+    #expect(timed(1, kind: .tweet) == "1m")
+    #expect(timed(65, kind: .video, status: .webOnly) == "1h 5m")
+    #expect(timed(120, kind: .video, status: .webOnly) == "2h")
     #expect(timed(1, status: .webOnly) == nil)
     #expect(timed(0) == nil)
+}
+
+@Test func aShortArticleLeadsWhenThereIsOne() {
+    let long = (0..<20).map { item("long\($0)") }
+    let inbox = long + [item("tweet", minutes: 1, kind: .tweet), item("short", minutes: 3), item("link", status: .webOnly, minutes: 1)]
+    for day in 0..<10 {
+        let shown = picks(inbox, at: noon.addingTimeInterval(Double(day) * 86400))
+        #expect(shown.first == "short")
+        #expect(shown.count == WidgetPicks.size)
+    }
+}
+
+@Test func aShortTweetLeadsOnlyWhenNoShortArticleOrVideo() {
+    let inbox = (0..<20).map { item("long\($0)") } + [item("tweet", minutes: 1, kind: .tweet)]
+    #expect(picks(inbox).first == "tweet")
+    #expect(picks((0..<20).map { item("long\($0)") }).first?.hasPrefix("long") == true)
+}
+
+@Test func theShortLeadHoldsAllDay() {
+    let inbox = (0..<20).map { item("long\($0)") } + (0..<5).map { item("short\($0)", minutes: 2) }
+    let morning = picks(inbox, at: utc.startOfDay(for: noon).addingTimeInterval(60))
+    #expect(morning.first?.hasPrefix("short") == true)
+    #expect(picks(inbox, at: noon) == morning)
+}
+
+@Test func fiveMinutesIsNotShortButFourIs() {
+    let long = (0..<20).map { item("long\($0)") }
+    #expect(picks(long + [item("five", minutes: 5)]).first != "five")
+    #expect(picks(long + [item("four", minutes: 4)]).first == "four")
+}
+
+@Test func aShortVideoCanLead() {
+    let inbox = (0..<20).map { item("long\($0)") } + [item("clip", status: .webOnly, minutes: 3, kind: .video)]
+    #expect(picks(inbox).first == "clip")
+}
+
+@Test func theRestKeepTheDaysRandomOrder() {
+    let long = (0..<20).map { item("long\($0)") }
+    let withLead = picks(long + [item("short", minutes: 2)])
+    #expect(withLead.first == "short")
+    #expect(Array(withLead.dropFirst()) == Array(picks(long).prefix(WidgetPicks.size - 1)))
 }

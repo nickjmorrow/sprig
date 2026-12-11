@@ -72,13 +72,15 @@ struct PicksView: View {
     @ViewBuilder
     private func rows(_ slots: Int, style: PickRow.Style) -> some View {
         let shown = Array(picks.items.prefix(slots))
+        // The time column is as wide as the widest time shown, so titles keep the rest.
+        let widestTime = shown.compactMap(\.shortTime).max { $0.count < $1.count }
         if shown.isEmpty {
             Text("Inbox is clear").font(Plate.meta).foregroundStyle(PlateInk.muted)
         } else {
             VStack(spacing: 0) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in
                     if index > 0 { RowRule() }
-                    PickRow(item: item, style: style).frame(maxHeight: .infinity)
+                    PickRow(item: item, style: style, widestTime: widestTime).frame(maxHeight: .infinity)
                 }
                 ForEach(shown.count..<slots, id: \.self) { _ in
                     Color.clear.frame(maxHeight: .infinity)
@@ -89,37 +91,45 @@ struct PicksView: View {
 }
 
 private struct PickRow: View {
-    /// Small: the title over its time. Medium: the title, then its time. Large: the title over its source, then its time.
+    /// Small: the time, then the title, over two lines. Medium: the title, then its time. Large: the title over its
+    /// source, then its time.
     enum Style { case compact, single, stacked }
 
     let item: Item
     let style: Style
+    let widestTime: String?
 
-    /// Every row says how long it takes, so short ones stand out: at the trailing edge, where the title gives way
-    /// first, or on small (too narrow to share a line) under the title.
+    /// Every row says how long it takes, so short ones stand out: on small as a prefix to the title, elsewhere in a
+    /// trailing column as narrow as the widest time shown.
     var body: some View {
         Link(destination: item.link) {
             Group {
                 if style == .compact {
-                    VStack(alignment: .leading, spacing: 1) {
-                        title(13.5).lineLimit(1)
-                        if let time = item.shortTime { meta(time).lineLimit(1) }
-                    }
+                    (item.shortTime.map { meta("\($0) · ") } ?? Text(""))
+                        + Text(item.displayTitle).font(Plate.title(13.5)).foregroundStyle(PlateInk.bone)
                 } else {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
                         if style == .stacked {
                             VStack(alignment: .leading, spacing: 1) {
-                                title(15).lineLimit(1)
+                                title(15)
                                 meta(source).lineLimit(1)
                             }
                         } else {
-                            title(14).lineLimit(1)
+                            title(14)
                         }
-                        Spacer(minLength: 0)
-                        if let time = item.shortTime { meta(time).monospacedDigit().fixedSize() }
+                        if let widestTime {
+                            ZStack(alignment: .trailing) {
+                                meta(widestTime).hidden()
+                                if let time = item.shortTime { meta(time) }
+                            }
+                            .monospacedDigit()
+                            .fixedSize()
+                        }
                     }
                 }
             }
+            .lineLimit(style == .compact ? 2 : 1)
+            .truncationMode(.tail)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
@@ -130,7 +140,8 @@ private struct PickRow: View {
     }
 
     private func title(_ size: CGFloat) -> some View {
-        Text(item.displayTitle).font(Plate.title(size)).foregroundStyle(PlateInk.bone).truncationMode(.tail)
+        Text(item.displayTitle).font(Plate.title(size)).foregroundStyle(PlateInk.bone)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Tweets carry the handle as their site; articles show the author when there is one.
