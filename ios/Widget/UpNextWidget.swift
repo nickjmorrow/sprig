@@ -54,7 +54,7 @@ struct PicksView: View {
     var body: some View {
         switch family {
         case .systemSmall:
-            WidgetFrame("Up next", element: .earth, icon: icon, size: .small) { rows(2, style: .wrapped) }
+            WidgetFrame("Up next", element: .earth, icon: icon, size: .small) { rows(2, style: .compact) }
         case .systemMedium:
             // The mark in a column leaves the full height for four rows.
             WidgetFrame(element: .earth, icon: icon, size: .medium) {
@@ -89,24 +89,34 @@ struct PicksView: View {
 }
 
 private struct PickRow: View {
-    /// Small: the title on up to two lines. Medium: the title on one line. Large: the title over a meta line.
-    enum Style { case wrapped, single, stacked }
+    /// Small: the title over its time. Medium: the title, then its time. Large: the title over its source, then its time.
+    enum Style { case compact, single, stacked }
 
     let item: Item
     let style: Style
 
+    /// Every row says how long it takes, so short ones stand out: at the trailing edge, where the title gives way
+    /// first, or on small (too narrow to share a line) under the title.
     var body: some View {
         Link(destination: item.link) {
             Group {
-                switch style {
-                case .wrapped:
-                    title(13.5).lineLimit(2)
-                case .single:
-                    title(14).lineLimit(1)
-                case .stacked:
+                if style == .compact {
                     VStack(alignment: .leading, spacing: 1) {
-                        title(15).lineLimit(1)
-                        MetaLine(item: item)
+                        title(13.5).lineLimit(1)
+                        if let time = item.shortTime { meta(time).lineLimit(1) }
+                    }
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        if style == .stacked {
+                            VStack(alignment: .leading, spacing: 1) {
+                                title(15).lineLimit(1)
+                                meta(source).lineLimit(1)
+                            }
+                        } else {
+                            title(14).lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                        if let time = item.shortTime { meta(time).monospacedDigit().fixedSize() }
                     }
                 }
             }
@@ -115,21 +125,12 @@ private struct PickRow: View {
         }
     }
 
+    private func meta(_ text: String) -> Text {
+        Text(text).font(Plate.meta).foregroundStyle(PlateInk.muted)
+    }
+
     private func title(_ size: CGFloat) -> some View {
         Text(item.displayTitle).font(Plate.title(size)).foregroundStyle(PlateInk.bone).truncationMode(.tail)
-    }
-}
-
-/// "@handle · 7 min" or "author · 12 min".
-private struct MetaLine: View {
-    let item: Item
-
-    var body: some View {
-        Text("\(source) · \(item.minutes) min")
-            .font(Plate.meta)
-            .foregroundStyle(PlateInk.muted)
-            .lineLimit(1)
-            .truncationMode(.middle)
     }
 
     /// Tweets carry the handle as their site; articles show the author when there is one.

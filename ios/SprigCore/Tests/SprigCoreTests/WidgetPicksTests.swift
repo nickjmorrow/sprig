@@ -48,3 +48,18 @@ private func picks(_ inbox: [Item], at date: Date = noon) -> [String] {
     try store.upsert([makeItem(id: "inbox"), makeItem(id: "archived", location: .archive), makeItem(id: "feed", location: .feed)])
     #expect(try store.widgetPicks(now: noon).items.map(\.id) == ["inbox"])
 }
+
+@Test func shortTimeSaysHowLongToGetThrough() {
+    func timed(_ minutes: Int, kind: Kind = .article, status: Status = .ready) -> String? {
+        var item = makeItem(id: "x", minutes: minutes)
+        item.kind = kind
+        item.status = status
+        return item.shortTime
+    }
+    #expect(timed(6) == "6 min")
+    #expect(timed(1, kind: .tweet) == "1 min")
+    #expect(timed(65, kind: .video, status: .webOnly) == "1 hr 5 min")
+    #expect(timed(120, kind: .video, status: .webOnly) == "2 hr")
+    #expect(timed(1, status: .webOnly) == nil)
+    #expect(timed(0) == nil)
+}

@@ -33,6 +33,18 @@ public struct WidgetPicks: Equatable, Sendable {
     }
 }
 
+extension Item {
+    /// How long it takes to get through, short enough for a widget row: "6 min", or "1 hr 5 min". A video's length is
+    /// how long it runs; everything else's is the server's reading time (words at 238 a minute). Nil when there's no
+    /// telling: a link-only page (its few words say nothing about the page) or no time at all.
+    public var shortTime: String? {
+        guard minutes > 0, status != .webOnly || kind == .video else { return nil }
+        guard minutes >= 60 else { return "\(minutes) min" }
+        let rest = minutes % 60
+        return rest == 0 ? "\(minutes / 60) hr" : "\(minutes / 60) hr \(rest) min"
+    }
+}
+
 extension LocalStore {
     public func widgetPicks(now: Date) throws -> WidgetPicks {
         WidgetPicks(inbox: try items(ItemFilter(location: .inbox)), now: now)
