@@ -11,27 +11,14 @@ struct UpNextWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "UpNext", provider: PicksProvider()) { entry in
-            PicksView(picks: entry.picks)
-                // The background is drawn apart from the view, so it needs the theme itself: without it plateInk
-                // isn't found and SharedUI's missing-colour magenta shows instead.
-                .containerBackground(for: .widget) { Plate.ink.view.themeOnly(.sprig) }
-                .themeOnly(.sprig)
+            // The frame draws the plate and its container background; the theme is for the progress rule's pip.
+            PicksView(picks: entry.picks).themeOnly(.sprig)
         }
         .configurationDisplayName("Up next")
         .description("Pick up where you left off, or try something new.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         .contentMarginsDisabled()
     }
-}
-
-/// The plate's type and grid. Its fonts are fixed sizes: the widget is one drawing on a design grid.
-private extension Plate {
-    static func title(_ size: CGFloat) -> Font { .drawing(size: size, weight: .semibold, design: .serif) }
-    static let meta = Font.drawing(size: 11, design: .serif).italic()
-    static let eyebrow = Font.drawing(size: 8.5, weight: .semibold)
-
-    /// Where text starts: 23pt inside the inset frame line.
-    static let textInset: CGFloat = 30
 }
 
 struct PicksEntry: TimelineEntry {
@@ -63,42 +50,49 @@ struct PicksProvider: TimelineProvider {
 
 struct PicksView: View {
     let picks: WidgetPicks
+    /// The app's plate icon for the element mark; a widget can't load the app icon itself.
+    private let icon = Image("Plate")
     @Environment(\.widgetFamily) private var family
 
+    /// Rows that fit under the mark: two on medium, six on large.
+    static func rows(for family: WidgetFamily) -> Int { family == .systemLarge ? 6 : 2 }
+
     var body: some View {
-        ZStack {
-            PlateFrame()
-            if picks.continueReading.isEmpty && picks.suggestions.isEmpty {
-                Text("Inbox is clear").font(Plate.meta).foregroundStyle(Plate.muted)
-            } else if family == .systemSmall {
-                small
-            } else {
-                list(picks.limited(to: family == .systemLarge ? 8 : 3))
+        if family == .systemSmall {
+            small
+        } else {
+            WidgetFrame("Up next", element: .earth, icon: icon, size: family == .systemLarge ? .large : .medium) {
+                if isEmpty { clear } else { list(picks.limited(to: Self.rows(for: family))) }
             }
         }
+    }
+
+    private var isEmpty: Bool { picks.continueReading.isEmpty && picks.suggestions.isEmpty }
+
+    private var clear: some View {
+        Text("Inbox is clear").font(Plate.meta).foregroundStyle(PlateInk.muted)
     }
 
     @ViewBuilder
     private var small: some View {
         let isStarted = !picks.continueReading.isEmpty
-        if let item = picks.continueReading.first ?? picks.suggestions.first {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(isStarted ? "CONTINUE" : "TRY THIS")
-                    .font(Plate.eyebrow)
-                    .tracking(1.8)
-                    .foregroundStyle(Plate.brass)
-                Text(item.displayTitle)
-                    .font(Plate.title(16))
-                    .foregroundStyle(isStarted ? Plate.brass : Plate.bone)
-                    .lineLimit(3)
-                Spacer(minLength: 0)
-                MetaLine(item: item, showsSource: false)
-                if isStarted { ProgressRule(progress: item.progress) }
+        let item = picks.continueReading.first ?? picks.suggestions.first
+        WidgetFrame(item == nil ? "Up next" : isStarted ? "Continue" : "Try this", element: .earth, icon: icon,
+                    size: .small) {
+            if let item {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(item.displayTitle)
+                        .font(Plate.title(14))
+                        .foregroundStyle(isStarted ? PlateInk.brass : PlateInk.bone)
+                        .lineLimit(2)
+                    Spacer(minLength: 0)
+                    MetaLine(item: item, showsSource: false)
+                    if isStarted { ProgressRule(progress: item.progress) }
+                }
+                .widgetURL(item.link)
+            } else {
+                clear
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .padding(.horizontal, 22)
-            .padding(.vertical, 22)
-            .widgetURL(item.link)
         }
     }
 
@@ -106,7 +100,7 @@ struct PicksView: View {
     /// a brass rule between rows.
     private func list(_ shown: WidgetPicks) -> some View {
         let rows = shown.continueReading + shown.suggestions
-        let slots = family == .systemLarge ? 8 : 3
+        let slots = Self.rows(for: family)
         return VStack(spacing: 0) {
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, item in
                 if index > 0 { RowRule() }
@@ -118,9 +112,6 @@ struct PicksView: View {
                 Color.clear.frame(maxHeight: .infinity)
             }
         }
-        .padding(.horizontal, Plate.textInset)
-        .padding(.top, 20)
-        .padding(.bottom, 21)
     }
 }
 
@@ -133,13 +124,11 @@ private struct PickRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.displayTitle)
                     .font(Plate.title(15))
-                    .foregroundStyle(isFirst ? Plate.brass : Plate.bone)
+                    .foregroundStyle(isFirst ? PlateInk.brass : PlateInk.bone)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 MetaLine(item: item)
             }
-            // Sits a touch below center, closer to the rule under it, as in the mockup.
-            .padding(.top, 3)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
@@ -154,7 +143,7 @@ private struct MetaLine: View {
     var body: some View {
         Text(showsSource ? "\(source) · \(time)" : time)
             .font(Plate.meta)
-            .foregroundStyle(Plate.muted)
+            .foregroundStyle(PlateInk.muted)
             .lineLimit(1)
             .truncationMode(.middle)
     }
@@ -173,30 +162,6 @@ private struct MetaLine: View {
     }
 }
 
-/// The frame: a sage hairline inset 7pt from the edge, with a brass dot on each side 23pt
-/// from the top and the bottom.
-private struct PlateFrame: View {
-    var body: some View {
-        GeometryReader { proxy in
-            let w = proxy.size.width, h = proxy.size.height
-            ZStack {
-                RoundedRectangle(cornerRadius: Radius.widgetInset, style: .continuous)
-                    .stroke(Plate.sage, lineWidth: 0.6)
-                    .opacity(0.7)
-                    .padding(7)
-                Path { path in
-                    for point in [CGPoint(x: 7, y: 23), CGPoint(x: w - 7, y: 23),
-                                  CGPoint(x: 7, y: h - 23), CGPoint(x: w - 7, y: h - 23)] {
-                        path.addEllipse(in: CGRect(x: point.x - 1.3, y: point.y - 1.3, width: 2.6, height: 2.6))
-                    }
-                }
-                .fill(Plate.brass)
-            }
-        }
-        .allowsHitTesting(false)
-    }
-}
-
 /// A row rule: brass hairline with a small dot at both ends.
 private struct RowRule: View {
     var body: some View {
@@ -206,11 +171,11 @@ private struct RowRule: View {
                 path.move(to: CGPoint(x: 0, y: y))
                 path.addLine(to: CGPoint(x: w, y: y))
             }
-            .stroke(Plate.brass.opacity(0.45), lineWidth: 0.4)
+            .stroke(PlateInk.brass.opacity(0.45), lineWidth: 0.4)
             Path { path in
                 for x in [0, w] { path.addEllipse(in: CGRect(x: x - 0.9, y: y - 0.9, width: 1.8, height: 1.8)) }
             }
-            .fill(Plate.brass.opacity(0.8))
+            .fill(PlateInk.brass.opacity(0.8))
         }
         .frame(height: 1.8)
     }
@@ -228,12 +193,12 @@ private struct ProgressRule: View {
                 path.move(to: CGPoint(x: 0, y: y))
                 path.addLine(to: CGPoint(x: w, y: y))
             }
-            .stroke(Plate.brass.opacity(0.45), lineWidth: 0.4)
+            .stroke(PlateInk.brass.opacity(0.45), lineWidth: 0.4)
             Path { path in
                 path.move(to: CGPoint(x: 0, y: y))
                 path.addLine(to: CGPoint(x: end, y: y))
             }
-            .stroke(Plate.brass, lineWidth: 1)
+            .stroke(PlateInk.brass, lineWidth: 1)
             Path { path in
                 path.addEllipse(in: CGRect(x: end - 1.3, y: y - 1.3, width: 2.6, height: 2.6))
             }

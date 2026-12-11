@@ -1,14 +1,11 @@
 import SharedUI
 import SwiftUI
 
-/// The "engraved plate" home-screen theme, in the app icon's colors: its deep teal tile, a sage
-/// frame, brass hairlines, a vermilion pip, bone and muted serif text.
-/// The values are the Sprig theme's plate extras in SharedUI.
+/// The plate's type, and the one colour it takes from the Sprig theme beside SharedUI's `PlateInk`: the vermilion pip
+/// at the end of a progress rule. Its fonts are fixed sizes: the widget is one drawing on a design grid.
 enum Plate {
-    static let ink = ThemeExtra("plateInk")
-    static let brass = ThemeExtra("brass")
-    static let sage = ThemeExtra("sage")
     static let vermilion = ThemeExtra("ember")
-    static let bone = ThemeExtra("bone")
-    static let muted = ThemeExtra("plateMuted")
+
+    static func title(_ size: CGFloat) -> Font { .drawing(size: size, weight: .semibold, design: .serif) }
+    static let meta = Font.drawing(size: 11, design: .serif).italic()
 }
