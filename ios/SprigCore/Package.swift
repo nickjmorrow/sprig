@@ -7,7 +7,7 @@ let package = Package(
     products: [.library(name: "SprigCore", targets: ["SprigCore"])],
     dependencies: [
         .package(url: "https://github.com/groue/GRDB.swift", from: "7.0.0"),
-        .package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.9.0"),
+        .package(url: "https://github.com/nickjmorrow/shared-ui", from: "0.10.0"),
     ],
     targets: [
         .target(
