@@ -1,5 +1,7 @@
 import Foundation
+import SharedUI
 import SprigCore
+import SwiftUI
 
 /// The reader's HTML and scroll-progress script, shared by the iPhone and Mac web views.
 enum ArticlePage {
@@ -21,6 +23,27 @@ enum ArticlePage {
     }, { passive: true });
     """
 
+    /// What the stylesheet takes from SharedUI, so the page's button, code block, rules and spacing are the app's
+    /// own: the `.sprig` theme's colours for each appearance, and the spacing, radius, target and motion tokens.
+    static let tokenCSS: String = {
+        func colors(_ scheme: ColorScheme) -> String {
+            let swatch = SharedTheme.sprig.swatch(for: scheme)
+            return """
+            --field: \(swatch.field); --rule: \(swatch.line); --accent: \(swatch.accent); \
+            --accent-bright: \(swatch.accentBright); --on-accent: \(swatch.onAccent);
+            """
+        }
+        func px(_ value: CGFloat) -> String { "\(Int(value))px" }
+        return """
+        :root { \(colors(.light)) --space-xxs: \(px(Space.xxs)); --space-xs: \(px(Space.xs)); --space-s: \(px(Space.s)); \
+        --space-m: \(px(Space.m)); --space-l: \(px(Space.l)); --space-xl: \(px(Space.xl)); \
+        --radius-control: \(px(Radius.control)); --radius-card: \(px(Radius.card)); --target: \(px(Target.minimum)); \
+        --button-size: \(px(TextRole.secondary.baseSize)); --press: \(Int(Motion.pressDuration * 1000))ms; \
+        --press-scale: \(Motion.pressScale); }
+        @media (prefers-color-scheme: dark) { :root { \(colors(.dark)) } }
+        """
+    }()
+
     static func html(for item: Item, fontSize: Int, extraCSS: String = "") -> String {
         let stylesheet = Bundle.main.url(forResource: "reader", withExtension: "css")
             .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
@@ -33,7 +56,7 @@ enum ArticlePage {
         return """
         <!doctype html><html><head><meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <style>\(stylesheet) :root { --size: \(fontSize)px; } \(extraCSS)</style></head>
+        <style>\(stylesheet) \(tokenCSS) :root { --size: \(fontSize)px; } \(extraCSS)</style></head>
         <body>\(title)<p class="byline">\(byline) · <b>\(item.minutes) min</b></p>\(item.contentHtml)\(archive)</body></html>
         """
     }

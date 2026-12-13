@@ -1,11 +1,9 @@
+/* --field, --rule, --accent-bright, --on-accent, --space-*, --radius-*, --target, --button-size and --press are not
+   set here: ArticlePage writes them from SharedUI's Sprig theme and tokens after this sheet. */
 :root {
   --size: 18px;
   --bg: #ffffff;
   --card: #f2f2f7;
-  --field: #eeeef0;
-  --rule: #c6c6c8;
-  --accent-bright: #257d6f;
-  --on-accent: #ffffff;
   --line: rgba(60, 60, 67, 0.18);
   --text: #111113;
   --body: #26262b;
@@ -19,10 +17,6 @@
   :root {
     --bg: #000000;
     --card: #1c1c1e;
-    --field: #2c2c2e;
-    --rule: #38383a;
-    --accent-bright: #7db8aa;
-    --on-accent: #0f2321;
     --line: rgba(84, 84, 88, 0.6);
     --text: #f5f5f7;
     --body: #dcdce0;
@@ -37,7 +31,7 @@
 html, body { margin: 0; background: var(--bg); color: var(--text); -webkit-text-size-adjust: 100%; caret-color: var(--accent); }
 body {
   font: var(--size)/1.556 ui-serif, "New York", Georgia, serif;
-  padding: 16px 24px 56px;
+  padding: var(--space-l) var(--space-xl) 56px;
   max-width: 68ch;
   margin: 0 auto;
   overflow-wrap: break-word;
@@ -45,18 +39,18 @@ body {
   hanging-punctuation: first;
 }
 /* Sans for what frames the piece (title, byline, subheads), serif for the piece itself. */
-.byline { font: 400 0.722em/1.385 -apple-system, system-ui, sans-serif; color: var(--dim); margin: 0 0 24px; }
+.byline { font: 400 0.722em/1.385 -apple-system, system-ui, sans-serif; color: var(--dim); margin: 0 0 var(--space-xl); }
 .byline b { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
-h1, h2, h3, h4 { font-family: -apple-system, system-ui, sans-serif; font-weight: 600; color: var(--text); line-height: 1.35; letter-spacing: -0.01em; margin: 24px 0 8px; text-wrap: balance; font-variant-numeric: normal; }
-h1.title { font-size: calc(var(--size) * 1.333); font-weight: 700; line-height: 1.25; margin: 0 0 8px; letter-spacing: -0.02em; }
+h1, h2, h3, h4 { font-family: -apple-system, system-ui, sans-serif; font-weight: 600; color: var(--text); line-height: 1.35; letter-spacing: -0.01em; margin: var(--space-xl) 0 var(--space-s); text-wrap: balance; font-variant-numeric: normal; }
+h1.title { font-size: calc(var(--size) * 1.333); font-weight: 700; line-height: 1.25; margin: 0 0 var(--space-s); letter-spacing: -0.02em; }
 h1 { font-size: 1.11em; } h2 { font-size: 0.944em; } h3 { font-size: 0.944em; } h4 { font-size: 0.889em; }
-p { margin: 0 0 16px; text-wrap: pretty; }
+p { margin: 0 0 var(--space-l); text-wrap: pretty; }
 a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
 img, video { max-width: 100%; height: auto; border-radius: 10px; display: block; margin: 1.4em auto; }
-blockquote { margin: 24px 0; padding: 0 0 0 16px; border-left: 2px solid var(--accent); color: var(--text); font-style: italic; font-size: 0.944em; line-height: 1.53; }
+blockquote { margin: var(--space-xl) 0; padding: 0 0 0 var(--space-l); border-left: var(--space-xxs) solid var(--accent); color: var(--text); font-style: italic; font-size: 0.944em; line-height: 1.53; }
 blockquote p:last-child { margin-bottom: 0; }
 pre, code { font: 0.84em/1.5 ui-monospace, Menlo, monospace; font-variant-numeric: normal; }
-pre { background: var(--field); border: 1px solid var(--rule); padding: 12px 16px; margin: 24px 0; border-radius: 10px; overflow-x: auto; font-size: 0.667em; line-height: 1.667; }
+pre { background: var(--field); border: 1px solid var(--rule); padding: var(--space-m) var(--space-l); margin: var(--space-xl) 0; border-radius: var(--radius-control); overflow-x: auto; font-size: 0.667em; line-height: 1.667; }
 :not(pre) > code { background: var(--card); padding: 0.1em 0.35em; border-radius: 5px; }
 table { border-collapse: collapse; width: 100%; margin: 1.4em 0; font: 0.8em/1.45 -apple-system, system-ui, sans-serif; display: block; overflow-x: auto; font-variant-numeric: tabular-nums; }
 td, th { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
@@ -66,14 +60,14 @@ figcaption { font: 0.76em/1.4 -apple-system, system-ui, sans-serif; color: var(-
 
 /* The Archive button under the last paragraph */
 .archive {
-  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px;
-  margin: 24px 0 16px; padding: 0; border: 0; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; gap: var(--space-s); width: 100%; height: var(--target);
+  margin: var(--space-xl) 0 var(--space-l); padding: 0; border: 0; border-radius: var(--radius-card);
   background: linear-gradient(180deg, var(--accent-bright) 0%, var(--accent) 100%); color: var(--on-accent);
-  font: 600 15px/1 -apple-system, system-ui, sans-serif;
-  -webkit-appearance: none; cursor: pointer; transition: opacity 150ms ease, transform 150ms ease;
+  font: 600 var(--button-size)/1 -apple-system, system-ui, sans-serif;
+  -webkit-appearance: none; cursor: pointer; transition: opacity var(--press) ease, transform var(--press) ease;
 }
-.archive svg { width: 18px; height: 18px; }
-.archive:active { opacity: 0.92; transform: scale(0.98); }
+.archive svg { width: 1.2em; height: 1.2em; }
+.archive:active { opacity: 0.92; transform: scale(var(--press-scale)); }
 @media (prefers-reduced-motion: reduce) { .archive { transition: none; } .archive:active { transform: none; } }
 
 /* Saved tweets and threads */

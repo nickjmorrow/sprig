@@ -15,8 +15,7 @@ struct MacArticleWebView: NSViewRepresentable {
     /// The page draws no background, so the window color (not pure black) shows in dark mode.
     private static let extraCSS = """
         html, body { background: transparent; } body { padding-top: 36px; }
-        .archive { max-width: 320px; margin-left: auto; margin-right: auto; }
-        @media (prefers-color-scheme: dark) { :root { --card: rgba(255,255,255,0.07); --field: rgba(255,255,255,0.07); } }
+        @media (prefers-color-scheme: dark) { :root { --card: rgba(255,255,255,0.07); } }
         """
 
     func makeCoordinator() -> Coordinator { Coordinator(onProgress: onProgress, onArchive: onArchive) }
