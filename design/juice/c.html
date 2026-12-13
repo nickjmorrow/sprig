@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sprig — iPhone Redesign (Inbox & Reader)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* =========================================================
+     SPRIG DESIGN SYSTEM TOKENS (SharedUI · Light Default)
+     ========================================================= */
+  :root {
+    /* Core Color Roles (Light) */
+    --color-background: #FFFFFF;
+    --color-bar: #FFFFFF;
+    --color-card: #F2F2F7;
+    --color-field: #EEEEF0;
+    --color-raised: #E5E5EA;
+    --color-line: #C6C6C8;
+    --color-text: #090909;
+    --color-dim: #5E5E63;
+    --color-faint: #8A8A8E;
+    --color-accent: #1F6F62;
+    --color-accent-bright: #257D6F;
+    --color-on-accent: #FFFFFF;
+    --color-done: #207E39;
+    --color-danger: #D70015;
+    --color-warning: #B45100;
+    --color-info: #0040DD;
+    --color-record: #916600;
+
+    /* Topic Group Extra Colors (Light · >= 4.5:1 label on soft tint) */
+    --color-topic-tech: #1F6F62;
+    --color-topic-tech-bg: #DCEEEB;
+    --color-topic-tech-ink: #16554B;
+
+    --color-topic-ideas: #5548A3;
+    --color-topic-ideas-bg: #E6E3FC;
+    --color-topic-ideas-ink: #3E3382;
+
+    --color-topic-life: #A84A2D;
+    --color-topic-life-bg: #FDE2D6;
+    --color-topic-life-ink: #82351D;
+
+    --color-topic-making: #8C5E1A;
+    --color-topic-making-bg: #FBEBD2;
+    --color-topic-making-ink: #6D4710;
+
+    --color-topic-other: #5E5E63;
+    --color-topic-other-bg: #EAEAEE;
+    --color-topic-other-ink: #3A3A3F;
+
+    /* Spacing Scale (pt) */
+    --space-xxs: 2px;
+    --space-xs: 4px;
+    --space-s: 8px;
+    --space-m: 12px;
+    --space-l: 16px;
+    --space-xl: 24px;
+    --space-xxl: 32px;
+
+    /* Corner Radii (pt) */
+    --radius-xxs: 2px;
+    --radius-xs: 4px;
+    --radius-small: 6px;
+    --radius-control: 10px;
+    --radius-card: 12px;
+    --radius-sheet: 20px;
+    --radius-widget: 22px;
+    --radius-capsule: 9999px;
+
+    /* Motion */
+    --motion-press: 150ms;
+    --motion-standard: 280ms;
+    --motion-settle: 400ms;
+
+    /* Presentation Stage */
+    --stage-page: #0F1310;
+    --stage-surface: #161B18;
+    --stage-ink: #F4F5F0;
+    --stage-dim: #9CA39E;
+    --stage-border: rgba(244, 245, 240, 0.08);
+  }
+
+  /* Dark Appearance Token Overrides */
+  .theme-dark {
+    --color-background: #000000;
+    --color-bar: #000000;
+    --color-card: #1C1C1E;
+    --color-field: #2C2C2E;
+    --color-raised: #363638;
+    --color-line: #38383A;
+    --color-text: #FFFFFF;
+    --color-dim: #98989F;
+    --color-faint: #6E6E73;
+    --color-accent: #6AA89A;
+    --color-accent-bright: #7DB8AA;
+    --color-on-accent: #0F2321;
+    --color-done: #30D158;
+    --color-danger: #FF453A;
+    --color-warning: #FF9F0A;
+    --color-info: #0A84FF;
+    --color-record: #FFD60A;
+
+    /* Topic Group Extra Colors (Dark · >= 4.5:1 label on soft dark tint) */
+    --color-topic-tech: #7DB8AA;
+    --color-topic-tech-bg: rgba(106, 168, 154, 0.20);
+    --color-topic-tech-ink: #9DD1C5;
+
+    --color-topic-ideas: #9491FF;
+    --color-topic-ideas-bg: rgba(148, 145, 255, 0.20);
+    --color-topic-ideas-ink: #B7B5FF;
+
+    --color-topic-life: #E2855E;
+    --color-topic-life-bg: rgba(226, 133, 94, 0.20);
+    --color-topic-life-ink: #F2A889;
+
+    --color-topic-making: #D9B96A;
+    --color-topic-making-bg: rgba(217, 185, 106, 0.20);
+    --color-topic-making-ink: #EAD08F;
+
+    --color-topic-other: #98989F;
+    --color-topic-other-bg: rgba(152, 152, 159, 0.20);
+    --color-topic-other-ink: #C5C5CA;
+  }
+
+  /* =========================================================
+     BASE & PRESENTATION STAGE
+     ========================================================= */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    background: var(--stage-page);
+    color: var(--stage-ink);
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 90% 60% at 85% 10%, rgba(31, 111, 98, 0.14), transparent 60%),
+      linear-gradient(135deg, #0E120F 0%, #161B18 55%, #1A221E 100%);
+    padding: 48px 24px 88px;
+  }
+
+  .canvas {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  /* Minimal Exhibit Bar */
+  .exhibit-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 48px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--stage-border);
+  }
+
+  .exhibit-title {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .exhibit-title h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+    color: var(--stage-ink);
+  }
+
+  .exhibit-title span {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--stage-dim);
+    letter-spacing: 0.02em;
+  }
+
+  .appearance-switch {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--stage-border);
+    border-radius: var(--radius-capsule);
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .appearance-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--stage-dim);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    padding: 8px 16px;
+    border-radius: var(--radius-capsule);
+    cursor: pointer;
+    transition: background var(--motion-press) ease, color var(--motion-press) ease;
+  }
+
+  .appearance-btn.is-active {
+    background: rgba(244, 245, 240, 0.12);
+    color: var(--stage-ink);
+  }
+
+  /* Section Group (Light / Dark) */
+  .appearance-group {
+    margin-bottom: 72px;
+  }
+
+  .appearance-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .appearance-group.is-hidden {
+    display: none;
+  }
+
+  .group-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--stage-dim);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .group-label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--stage-border);
+  }
+
+  /* Side-by-Side Phone Pair */
+  .phone-pair {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 72px;
+    flex-wrap: wrap;
+  }
+
+  .phone-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: phoneEnter 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .phone-slot:nth-child(2) {
+    animation-delay: 180ms;
+  }
+
+  @keyframes phoneEnter {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .slot-caption {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--stage-dim);
+    letter-spacing: 0.02em;
+  }
+
+  /* =========================================================
+     IPHONE HARDWARE FRAME (390 × 844)
+     ========================================================= */
+  .phone-frame {
+    position: relative;
+    width: 410px;
+    padding: 10px;
+    background: #050506;
+    border-radius: 54px;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.12),
+      0 32px 72px rgba(0, 0, 0, 0.65),
+      0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Subtle top-left folded-page sheen from style reference */
+  .phone-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 54px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 24%);
+    pointer-events: none;
+  }
+
+  .phone-screen {
+    position: relative;
+    width: 390px;
+    aspect-ratio: 390 / 844;
+    height: 844px;
+    background: var(--color-background);
+    color: var(--color-text);
+    border-radius: 44px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* =========================================================
+     IOS STATUS BAR & DYNAMIC ISLAND
+     ========================================================= */
+  .status-bar {
+    position: relative;
+    height: 54px;
+    padding: 14px 28px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    background: var(--color-background);
+    z-index: 10;
+  }
+
+  .status-time {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+  }
+
+  .dynamic-island {
+    position: absolute;
+    left: 50%;
+    top: 11px;
+    transform: translateX(-50%);
+    width: 108px;
+    height: 32px;
+    background: #000000;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 10px;
+  }
+
+  .theme-dark .dynamic-island {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+
+  .island-camera {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #141418;
+    box-shadow: inset 0 0 0 2px #26262C;
+  }
+
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-text);
+  }
+
+  /* =========================================================
+     SCREEN 1: INBOX
+     ========================================================= */
+  .screen-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 4px var(--space-l) var(--space-xl);
+    scrollbar-width: none;
+  }
+
+  .screen-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Inbox Header */
+  .inbox-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: var(--space-m);
+  }
+
+  .inbox-title {
+    font-size: 34px;
+    line-height: 40px;
+    font-weight: 700;
+    letter-spacing: -0.9px;
+    color: var(--color-text);
+  }
+
+  .inbox-count {
+    font-size: 20px;
+    line-height: 24px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-accent);
+  }
+
+  /* SearchField + IconButton Row */
+  .search-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    margin-bottom: var(--space-xl);
+  }
+
+  .search-field {
+    flex: 1;
+    height: 44px;
+    background: var(--color-field);
+    border-radius: var(--radius-control);
+    padding: 0 var(--space-m);
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    border: 1px solid transparent;
+    transition: border-color var(--motion-press) ease;
+  }
+
+  .search-field:focus-within {
+    border-color: var(--color-accent);
+  }
+
+  .search-field svg {
+    color: var(--color-faint);
+    flex-shrink: 0;
+  }
+
+  .search-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 16px;
+    outline: none;
+  }
+
+  .search-input::placeholder {
+    color: var(--color-dim);
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-control);
+    background: var(--color-field);
+    border: none;
+    color: var(--color-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background var(--motion-press) ease, transform var(--motion-press) ease;
+  }
+
+  .icon-btn:active {
+    background: var(--color-raised);
+    transform: scale(0.96);
+  }
+
+  /* SectionLabel */
+  .section-label {
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+    margin-bottom: var(--space-s);
+  }
+
+  /* Topic FilterChips (all visible, wrapping cleanly) */
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-bottom: var(--space-xl);
+  }
+
+  .filter-chip {
+    appearance: none;
+    border: 1px solid transparent;
+    height: 32px;
+    padding: 0 var(--space-m);
+    border-radius: var(--radius-capsule);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: background var(--motion-press) ease, border-color var(--motion-press) ease, transform var(--motion-press) ease;
+  }
+
+  .filter-chip:active {
+    transform: translateY(1px);
+  }
+
+  .filter-chip .chip-count {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.78;
+    font-weight: 400;
+  }
+
+  /* Topic Group Tones */
+  .chip-tech {
+    background: var(--color-topic-tech-bg);
+    color: var(--color-topic-tech-ink);
+  }
+  .chip-ideas {
+    background: var(--color-topic-ideas-bg);
+    color: var(--color-topic-ideas-ink);
+  }
+  .chip-life {
+    background: var(--color-topic-life-bg);
+    color: var(--color-topic-life-ink);
+  }
+  .chip-making {
+    background: var(--color-topic-making-bg);
+    color: var(--color-topic-making-ink);
+  }
+
+  /* Format & Length Neutral FilterChips */
+  .chip-neutral {
+    background: var(--color-field);
+    color: var(--color-text);
+  }
+
+  .filter-chip.is-selected {
+    border-color: currentColor;
+    box-shadow: inset 0 0 0 0.5px currentColor;
+  }
+
+  .chip-neutral.is-selected {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    border-color: var(--color-accent);
+  }
+
+  /* Story List Card */
+  .story-card {
+    background: var(--color-card);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+
+  .story-row {
+    padding: var(--space-m) var(--space-l);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    position: relative;
+    cursor: pointer;
+    transition: background var(--motion-press) ease;
+  }
+
+  .story-row:hover {
+    background: var(--color-raised);
+  }
+
+  .story-row + .story-row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: var(--space-l);
+    right: 0;
+    height: 1px;
+    background: var(--color-line);
+    opacity: 0.65;
+  }
+
+  .story-row.is-hidden {
+    display: none;
+  }
+
+  .story-title-line {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .story-title {
+    font-size: 16px;
+    line-height: 21px;
+    font-weight: 600;
+    letter-spacing: -0.25px;
+    color: var(--color-text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .story-star {
+    color: var(--color-accent);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .story-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .story-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--color-dim);
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .meta-dot {
+    color: var(--color-faint);
+  }
+
+  .meta-figure {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meta-progress {
+    color: var(--color-accent);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meta-done {
+    color: var(--color-done);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .meta-video {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Compact Topic Tag inside Story Row */
+  .topic-tag {
+    height: 22px;
+    padding: 0 var(--space-s);
+    border-radius: var(--radius-capsule);
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* =========================================================
+     BOTTOM TAB BAR (INBOX)
+     ========================================================= */
+  .tab-bar {
+    height: 82px;
+    padding: var(--space-s) var(--space-m) 22px;
+    background: var(--color-bar);
+    border-top: 1px solid var(--color-line);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 44px;
+    color: var(--color-dim);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color var(--motion-press) ease;
+  }
+
+  .tab-item.is-active {
+    color: var(--color-accent);
+  }
+
+  .tab-label {
+    font-size: 11px;
+    line-height: 13px;
+    font-weight: 500;
+  }
+
+  .tab-item.is-active .tab-label {
+    font-weight: 600;
+  }
+
+  /* Home Indicator */
+  .home-indicator {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 134px;
+    height: 5px;
+    border-radius: var(--radius-capsule);
+    background: var(--color-text);
+    opacity: 0.22;
+    pointer-events: none;
+  }
+
+  /* =========================================================
+     SCREEN 2: READING VIEW
+     ========================================================= */
+  /* ProgressLine (3pt capsule track in line with accent fill) */
+  .reader-progress-track {
+    width: 100%;
+    height: 3px;
+    background: var(--color-line);
+    opacity: 0.55;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .reader-progress-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: var(--color-accent);
+    border-radius: 0 var(--radius-capsule) var(--radius-capsule) 0;
+    animation: progressDraw 900ms linear 480ms forwards;
+  }
+
+  @keyframes progressDraw {
+    to {
+      width: 42%;
+    }
+  }
+
+  .reader-nav {
+    padding: var(--space-s) var(--space-l) var(--space-xs);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .back-btn {
+    width: 44px;
+    height: 44px;
+    margin-left: -8px;
+    border-radius: var(--radius-capsule);
+    border: none;
+    background: transparent;
+    color: var(--color-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background var(--motion-press) ease;
+  }
+
+  .back-btn:hover {
+    background: var(--color-field);
+  }
+
+  .reader-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-s) var(--space-xl) var(--space-xxl);
+    scrollbar-width: none;
+  }
+
+  .reader-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .article-title {
+    font-size: 28px;
+    line-height: 33px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+    color: var(--color-text);
+    margin-bottom: var(--space-m);
+  }
+
+  .article-byline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--color-dim);
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-l);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .byline-topic {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  /* Article Serif Body */
+  .article-body {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 20px;
+    line-height: 1.48;
+    color: var(--color-text);
+    letter-spacing: 0.01em;
+    transition: font-size var(--motion-press) ease;
+  }
+
+  .article-body.size-lg {
+    font-size: 22px;
+  }
+
+  .article-body.size-sm {
+    font-size: 18px;
+  }
+
+  .article-body p {
+    margin-bottom: var(--space-l);
+  }
+
+  .article-subheading {
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    color: var(--color-text);
+    margin: var(--space-xl) 0 var(--space-m);
+  }
+
+  .article-quote {
+    margin: var(--space-xl) 0;
+    padding-left: var(--space-l);
+    border-left: 3px solid var(--color-accent);
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-style: italic;
+    font-size: 21px;
+    line-height: 1.4;
+    color: var(--color-text);
+  }
+
+  /* Code Block (Inset surface: field color, radius 10) */
+  .article-code {
+    margin: var(--space-xl) 0;
+    padding: var(--space-m) var(--space-l);
+    background: var(--color-field);
+    border-radius: var(--radius-control);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--color-dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .article-code strong {
+    color: var(--color-text);
+    font-weight: 500;
+  }
+
+  /* Primary Button: Archive (44pt tall, radius 12, accent fill) */
+  .primary-btn {
+    width: 100%;
+    height: 44px;
+    margin-top: var(--space-xl);
+    border: none;
+    border-radius: var(--radius-card);
+    background: linear-gradient(180deg, var(--color-accent-bright) 0%, var(--color-accent) 100%);
+    color: var(--color-on-accent);
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-s);
+    cursor: pointer;
+    transition: transform var(--motion-press) ease, opacity var(--motion-press) ease;
+  }
+
+  .primary-btn:active {
+    transform: scale(0.98);
+  }
+
+  .primary-btn.is-archived {
+    background: var(--color-done);
+  }
+
+  /* Reader Bottom Toolbar */
+  .reader-toolbar {
+    height: 82px;
+    padding: var(--space-s) var(--space-l) 22px;
+    background: var(--color-bar);
+    border-top: 1px solid var(--color-line);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .toolbar-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    min-height: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--color-accent);
+    cursor: pointer;
+    transition: opacity var(--motion-press) ease, transform var(--motion-press) ease;
+  }
+
+  .toolbar-btn:active {
+    transform: scale(0.94);
+  }
+
+  .toolbar-btn-label {
+    font-size: 11px;
+    line-height: 13px;
+    font-weight: 500;
+    color: var(--color-dim);
+  }
+
+  .toolbar-aa {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 22px;
+    letter-spacing: -0.5px;
+  }
+
+  /* =========================================================
+     RESPONSIVE & REDUCED MOTION
+     ========================================================= */
+  @media (max-width: 920px) {
+    .phone-pair {
+      gap: 48px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    body {
+      padding: 24px 12px 64px;
+    }
+    .exhibit-bar {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .phone-frame {
+      width: 100%;
+      max-width: 410px;
+      padding: 8px;
+      border-radius: 44px;
+    }
+    .phone-screen {
+      width: 100%;
+      height: auto;
+      border-radius: 36px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .phone-slot {
+      opacity: 1;
+      transform: none;
+      animation: none;
+    }
+    .reader-progress-fill {
+      width: 42%;
+      animation: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="canvas">
+  <header class="exhibit-bar">
+    <div class="exhibit-title">
+      <h1>Sprig</h1>
+      <span>iOS Redesign · Inbox &amp; Reader</span>
+    </div>
+    <div class="appearance-switch" role="tablist" aria-label="Appearance filter">
+      <button class="appearance-btn is-active" data-view="all" role="tab" aria-selected="true">Both</button>
+      <button class="appearance-btn" data-view="light" role="tab" aria-selected="false">Light</button>
+      <button class="appearance-btn" data-view="dark" role="tab" aria-selected="false">Dark</button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       LIGHT APPEARANCE
+       ========================================================= -->
+  <section class="appearance-group" id="group-light" aria-label="Light Appearance">
+    <div class="group-label">Light Appearance</div>
+    <div class="phone-pair">
+
+      <!-- LIGHT SCREEN 1: INBOX -->
+      <div class="phone-slot">
+        <div class="phone-frame">
+          <div class="phone-screen" data-inbox="light">
+            <!-- Status Bar -->
+            <div class="status-bar">
+              <span class="status-time">9:41</span>
+              <div class="dynamic-island" aria-hidden="true"><span class="island-camera"></span></div>
+              <div class="status-icons" aria-hidden="true">
+                <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor">
+                  <rect x="0" y="7" width="3" height="5" rx="1"/>
+                  <rect x="4.5" y="5" width="3" height="7" rx="1"/>
+                  <rect x="9" y="2.5" width="3" height="9.5" rx="1"/>
+                  <rect x="13.5" y="0" width="3" height="12" rx="1"/>
+                </svg>
+                <svg width="16" height="12" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M2 6.5a15 15 0 0 1 20 0"/>
+                  <path d="M6 10.5a9.5 9.5 0 0 1 12 0"/>
+                  <circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/>
+                </svg>
+                <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+                  <rect x="0.75" y="0.75" width="21" height="10.5" rx="3" stroke="currentColor" stroke-width="1.3"/>
+                  <rect x="2.75" y="2.75" width="17" height="6.5" rx="1.5" fill="currentColor"/>
+                  <path d="M23.5 4v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Scrollable Inbox Content -->
+            <div class="screen-scroll">
+              <div class="inbox-header">
+                <h2 class="inbox-title">Inbox</h2>
+                <span class="inbox-count" data-inbox-count>14</span>
+              </div>
+
+              <!-- SearchField + Settings IconButton -->
+              <div class="search-row">
+                <label class="search-field">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"/>
+                    <line x1="16.5" y1="16.5" x2="21" y2="21"/>
+                  </svg>
+                  <input class="search-input" type="search" placeholder="Search Inbox" aria-label="Search Inbox">
+                </label>
+                <button class="icon-btn" type="button" aria-label="Settings">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Topics Section -->
+              <div class="section-label">Topics</div>
+              <div class="chip-group" role="group" aria-label="Filter by topic">
+                <button class="filter-chip chip-tech" data-topic="AI">AI <span class="chip-count">2</span></button>
+                <button class="filter-chip chip-tech" data-topic="Engineering">Engineering <span class="chip-count">2</span></button>
+                <button class="filter-chip chip-tech" data-topic="Career">Career <span class="chip-count">1</span></button>
+                <button class="filter-chip chip-ideas" data-topic="Philosophy">Philosophy <span class="chip-count">1</span></button>
+                <button class="filter-chip chip-ideas" data-topic="Science">Science <span class="chip-count">1</span></button>
+                <button class="filter-chip chip-ideas" data-topic="Culture">Culture <span class="chip-count">1</span></button>
+                <button class="filter-chip chip-ideas" data-topic="News">News <span class="chip-count">1</span></button>
+                <button class="filter-chip chip-life" data-topic="Body & health">Body &amp; health <span class="chip-count">1</span></button>
+                <button class="filter-chip chip-life" data-topic="Money">Money <span class="chip-count">1</span></button>
+                <button class="filter-chip chip-life" data-topic="Cooking & baking">Cooking &amp; baking <span class="chip-count">1</span></button>
+                <button class="filter-chip chip-making" data-topic="Art & craft">Art &amp; craft <span class="chip-count">1</span></button>
+                <button class="filter-chip chip-making" data-topic="Games & streaming">Games &amp; streaming <span class="chip-count">1</span></button>
+              </div>
+
+              <!-- Format & Length Section -->
+              <div class="section-label">Format &amp; Length</div>
+              <div class="chip-group" role="group" aria-label="Filter by format and length">
+                <button class="filter-chip chip-neutral" data-format="video">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+                  Videos
+                </button>
+                <button class="filter-chip chip-neutral" data-length="under5">Under 5</button>
+                <button class="filter-chip chip-neutral" data-length="5-15">5–15</button>
+                <button class="filter-chip chip-neutral" data-length="15-30">15–30</button>
+                <button class="filter-chip chip-neutral" data-length="30+">30+</button>
+              </div>
+
+              <!-- Story List Card -->
+              <div class="story-card" role="list">
+                <article class="story-row" role="listitem" data-topic="Science" data-length="under5">
+                  <div class="story-title-line">
+                    <h3 class="story-title">Why your brain remembers places better than faces</h3>
+                  </div>
+                  <div class="story-meta-row">
+                    <div class="story-meta">
+                      <span>example.com</span>
+                      <span class="meta-dot">·</span>
+                      <span class="meta-figure">4 min</span>
+                    </div>
+                    <span class="topic-tag chip-ideas">Science</span>
+                  </div>
+                </article>
+
+                <article class="story-row" role="listitem" data-topic="Engineering" data-length="5-15">
+                  <div class="story-title-line">
+                    <h3 class="story-title">Designing calm interfaces for focused work</h3>
+                  </div>
+                  <div class="story-meta-row">
+                    <div class="story-meta">
+                      <span>notes.example.org</span>
+                      <span class="meta-dot">·</span>
+                      <span class="meta-progress">7 min left</span>
+                    </div>
+                    <span class="topic-tag chip-tech">Engineering</span>
+                  </div>
+                </article>
+
+                <article class="story-row" role="listitem" data-topic="Career" data-format="video" data-length="15-30">
+                  <div class="story-title-line">
+                    <h3 class="story-title">How small teams ship reliable systems</h3>
+                  </div>
+                  <div class="story-meta-row">
+                    <div class="story-meta">
+                      <span class="meta-video">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+                        video.example.net
+                      </span>
+                      <span class="meta-dot">·</span>
+                      <span class="meta-figure">24:00</span>
+                    </div>
+                    <span class="topic-tag chip-tech">Career</span>
+                  </div>
+                </article>
+
+                <article class="story-row" role="listitem" data-topic="AI" data-length="5-15">
+                  <div class="story-title-line">
+                    <h3 class="story-title">Evaluating local language models on a laptop</h3>
+                  </div>
+                  <div class="story-meta-row">
+                    <div class="story-meta">
+                      <span>example.com</span>
+                      <span class="meta-dot">·</span>
+                      <span class="meta-figure">11 min</span>
+                    </div>
+                    <span class="topic-tag chip-tech">AI</span>
+                  </div>
+                </article>
+
+                <article class="story-row" role="listitem" data-topic="Cooking & baking" data-length="under5">
+                  <div class="story-title-line">
+                    <h3 class="story-title">A simple ratio for weeknight pan sauces</h3>
+                  </div>
+                  <div class="story-meta-row">
+                    <div class="story-meta">
+                      <span>kitchen.example.org</span>
+                      <span class="meta-dot">·</span>
+                      <span class="meta-figure">4 min</span>
+                    </div>
+                    <span class="topic-tag chip-life">Cooking &amp; baking</span>
+                  </div>
+                </article>
+
+                <article class="story-row" role="listitem" data-topic="Philosophy" data-length="15-30">
+                  <div class="story-title-line">
+                    <h3 class="story-title">On attention, craft, and choosing what to ignore</h3>
+                    <svg class="story-star" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-label="Starred">
+                      <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>
+                    </svg>
+                  </div>
+                  <div class="story-meta-row">
+                    <div class="story-meta">
+                      <span>essays.example.com</span>
+                      <span class="meta-dot">·</span>
+                      <span class="meta-figure">18 min</span>
+                    </div>
+                    <span class="topic-tag chip-ideas">Philosophy</span>
+                  </div>
+                </article>
+
+                <article class="story-row" role="listitem" data-topic="Art & craft" data-length="under5">
+                  <div class="story-title-line">
+                    <h3 class="story-title">Notes from a week of sketching every morning</h3>
+                  </div>
+                  <div class="story-meta-row">
+                    <div class="story-meta">
+                      <span>studio.example.com</span>
+                      <span class="meta-dot">·</span>
+                      <span class="meta-done">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                        Read
+                      </span>
+                    </div>
+                    <span class="topic-tag chip-making">Art &amp; craft</span>
+                  </div>
+                </article>
+
+                <article class="story-row" role="listitem" data-topic="Games & streaming" data-length="30+">
+                  <div class="story-title-line">
+                    <h3 class="story-title">The quiet economics of indie game launches</h3>
+                  </div>
+                  <div class="story-meta-row">
+                    <div class="story-meta">
+                      <span>play.example.net</span>
+                      <span class="meta-dot">·</span>
+                      <span class="meta-figure">33 min</span>
+                    </div>
+                    <span class="topic-tag chip-making">Games &amp; streaming</span>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <!-- Tab Bar -->
+            <nav class="tab-bar" aria-label="Main navigation">
+              <div class="tab-item">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4"/>
+                  <line x1="12" y1="2" x2="12" y2="5"/>
+                  <line x1="12" y1="19" x2="12" y2="22"/>
+                  <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/>
+                  <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/>
+                  <line x1="2" y1="12" x2="5" y2="12"/>
+                  <line x1="19" y1="12" x2="22" y2="12"/>
+                  <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/>
+                  <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/>
+                </svg>
+                <span class="tab-label">Today</span>
+              </div>
+              <div class="tab-item is-active" aria-current="page">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/>
+                  <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+                </svg>
+                <span class="tab-label">Inbox</span>
+              </div>
+              <div class="tab-item">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 11a9 9 0 0 1 9 9"/>
+                  <path d="M4 4a16 16 0 0 1 16 16"/>
+                  <circle cx="5" cy="19" r="1"/>
+                </svg>
+                <span class="tab-label">Feed</span>
+              </div>
+              <div class="tab-item">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="5" rx="1"/>
+                  <path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/>
+                  <line x1="10" y1="13" x2="14" y2="13"/>
+                </svg>
+                <span class="tab-label">Archive</span>
+              </div>
+            </nav>
+            <div class="home-indicator" aria-hidden="true"></div>
+          </div>
+        </div>
+        <span class="slot-caption">01 · Inbox</span>
+      </div>
+
+      <!-- LIGHT SCREEN 2: READING VIEW -->
+      <div class="phone-slot">
+        <div class="phone-frame">
+          <div class="phone-screen" data-reader="light">
+            <!-- Status Bar -->
+            <div class="status-bar">
+              <span class="status-time">9:41</span>
+              <div class="dynamic-island" aria-hidden="true"><span class="island-camera"></span></div>
+              <div class="status-icons" aria-hidden="true">
+                <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor">
+                  <rect x="0" y="7" width="3" height="5" rx="1"/>
+                  <rect x="4.5" y="5" width="3" height="7" rx="1"/>
+                  <rect x="9" y="2.5" width="3" height="9.5" rx="1"/>
+                  <rect x="13.5" y="0" width="3" height="12" rx="1"/>
+                </svg>
+                <svg width="16" height="12" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M2 6.5a15 15 0 0 1 20 0"/>
+                  <path d="M6 10.5a9.5 9.5 0 0 1 12 0"/>
+                  <circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/>
+                </svg>
+                <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+                  <rect x="0.75" y="0.75" width="21" height="10.5" rx="3" stroke="currentColor" stroke-width="1.3"/>
+                  <rect x="2.75" y="2.75" width="17" height="6.5" rx="1.5" fill="currentColor"/>
+                  <path d="M23.5 4v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Thin Reading ProgressLine -->
+            <div class="reader-progress-track" role="progressbar" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100" aria-label="Reading progress">
+              <div class="reader-progress-fill"></div>
+            </div>
+
+            <!-- Back Navigation -->
+            <div class="reader-nav">
+              <button class="back-btn" type="button" aria-label="Back to Inbox">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Scrollable Article Body -->
+            <article class="reader-scroll">
+              <h2 class="article-title">Evaluating local language models on a laptop</h2>
+              <div class="article-byline">
+                <span>example.com</span>
+                <span class="meta-dot">·</span>
+                <span class="byline-topic">AI</span>
+                <span class="meta-dot">·</span>
+                <span class="meta-figure">11 min</span>
+              </div>
+
+              <div class="article-body" data-article-body>
+                <p>Running a language model on your own laptop used to be a party trick. Now it is a reasonable way to get work done, as long as you know what you are trading away.</p>
+                <p>This piece walks through a small, repeatable way to compare models on the tasks you actually care about, using nothing more than a laptop and an afternoon.</p>
+
+                <h3 class="article-subheading">Start with your own tasks</h3>
+                <p>Public leaderboards measure what is easy to measure. Your work is rarely on them. Write down twenty prompts from the past month: a summary you needed, a function you asked for, a message you rewrote.</p>
+
+                <blockquote class="article-quote">
+                  A benchmark you wrote yourself is worth ten you read about.
+                </blockquote>
+
+                <pre class="article-code"><code>time-to-first-token: <strong>0.8 s</strong>
+tokens per second:   <strong>42</strong></code></pre>
+              </div>
+
+              <button class="primary-btn" type="button" data-archive-btn>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="5" rx="1"/>
+                  <path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/>
+                  <line x1="10" y1="13" x2="14" y2="13"/>
+                </svg>
+                <span>Archive</span>
+              </button>
+            </article>
+
+            <!-- Reader Bottom Toolbar -->
+            <div class="reader-toolbar" role="toolbar" aria-label="Article actions">
+              <button class="toolbar-btn" type="button" data-text-size aria-label="Text Size">
+                <span class="toolbar-aa">AA</span>
+                <span class="toolbar-btn-label">Text Size</span>
+              </button>
+              <button class="toolbar-btn" type="button" data-star-btn aria-label="Star">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>
+                </svg>
+                <span class="toolbar-btn-label">Star</span>
+              </button>
+              <button class="toolbar-btn" type="button" data-archive-tool aria-label="Archive">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="5" rx="1"/>
+                  <path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/>
+                  <line x1="10" y1="13" x2="14" y2="13"/>
+                </svg>
+                <span class="toolbar-btn-label">Archive</span>
+              </button>
+              <button class="toolbar-btn" type="button" aria-label="More">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="5" cy="12" r="1.5" fill="currentColor"/>
+                  <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+                  <circle cx="19" cy="12" r="1.5" fill="currentColor"/>
+                </svg>
+                <span class="toolbar-btn-label">More</span>
+              </button>
+            </div>
+            <div class="home-indicator" aria-hidden="true"></div>
+          </div>
+        </div>
+        <span class="slot-caption">02 · Reading View</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       DARK APPEARANCE
+       ========================================================= -->
+  <section class="appearance-group" id="group-dark" aria-label="Dark Appearance">
+    <div class="group-label">Dark Appearance</div>
+    <div class="phone-pair">
+
+      <!-- DARK SCREEN 1: INBOX -->
+      <div class="phone-slot">
+        <div class="phone-frame">
+          <div class="phone-screen theme-dark" data-inbox="dark">
+            <div class="status-bar">
+              <span class="status-time">9:41</span>
+              <div class="dynamic-island" aria-hidden="true"><span class="island-camera"></span></div>
+              <div class="status-icons" aria-hidden="true">
+                <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor">
+                  <rect x="0" y="7" width="3" height="5" rx="1"/>
+                  <rect x="4.5" y="5" width="3" height="7" rx="1"/>
+                  <rect x="9" y="2.5" width="3" height="9.5" rx="1"/>
+                  <rect x="13.5" y="0" width="3" height="12" rx="1"/>
+                </svg>
+                <svg width="16" height="12" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M2 6.5a15 15 0 0 1 20 0"/>
+                  <path d="M6 10.5a9.5 9.5 0 0 1 12 0"/>
+                  <circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/>
+                </svg>
+                <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+                  <rect x="0.75" y="0.75" width="21" height="10.5" rx="3" stroke="currentColor" stroke-width="1.3"/>
+                  <rect x="2.75" y="2.75" width="17" height="6.5" rx="1.5" fill="currentColor"/>
+                  <path d="M23.5 4v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="screen-scroll">
+              <div class="inbox-header">
+                <h2 class="inbox-title">Inbox</h2>
+                <span class="inbox-count" data-inbox-count>14</span>
+              </div>
+
+              <div class="search-row">
+                <label class="search-field">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"/>
+                    <line x1="16.5" y1="16.5" x2="21" y2="21"/>
+                  </svg>
+                  <input class="search-input" type="search" placeholder="Search Inbox" aria-label="Search Inbox">
+                </label>
+                <button class="icon-btn" type="button" aria-label="Settings">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="section-label">Topics</div>
+              <div class="chip-group" role="group" aria-label="Filter by topic">
+                <button class="filter-chip chip-tech" data-topic="AI">AI <span class="chip-count">2</span></button>
+                <button class="filter-chip chip-tech" data-topic="Engineering">Engineering <span class="chip-count">2</span></button>
+                <button class="filter-chip chip-tech" data-topic="Career">Career <span class="chip-count">1</span></button>
+                <button class="filter-chip chip-ideas" data-topic="Philosophy">Philosophy <span class="chip-count">1</span></button>
+                <button class="filter-chip chip-ideas" data-topic="Science">Science <span class="chip-count">1</span></button>
+                <button class="filter-chip chip-ideas" data-topic="Culture">Culture <span class="chip-count">1</span></button>
+                <button class="filter-chip chip-ideas" data-topic="News">News <span class="chip-count">1</span></button>
+                <button class="filter-chip chip-life" data-topic="Body & health">Body &amp; health <span class="chip-count">1</span></button>
+                <button class="filter-chip chip-life" data-topic="Money">Money <span class="chip-count">1</span></button>
+                <button class="filter-chip chip-life" data-topic="Cooking & baking">Cooking &amp; baking <span class="chip-count">1</span></button>
+                <button class="filter-chip chip-making" data-topic="Art & craft">Art &amp; craft <span class="chip-count">1</span></button>
+                <button class="filter-chip chip-making" data-topic="Games & streaming">Games &amp; streaming <span class="chip-count">1</span></button>
+              </div>
+
+              <div class="section-label">Format &amp; Length</div>
+              <div class="chip-group" role="group" aria-label="Filter by format and length">
+                <button class="filter-chip chip-neutral" data-format="video">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+                  Videos
+                </button>
+                <button class="filter-chip chip-neutral" data-length="under5">Under 5</button>
+                <button class="filter-chip chip-neutral" data-length="5-15">5–15</button>
+                <button class="filter-chip chip-neutral" data-length="15-30">15–30</button>
+                <button class="filter-chip chip-neutral" data-length="30+">30+</button>
+              </div>
+
+              <div class="story-card" role="list">
+                <article class="story-row" role="listitem" data-topic="Science" data-length="under5">
+                  <div class="story-title-line">
+                    <h3 class="story-title">Why your brain remembers places better than faces</h3>
+                  </div>
+                  <div class="story-meta-row">
+                    <div class="story-meta">
+                      <span>example.com</span>
+                      <span class="meta-dot">·</span>
+                      <span class="meta-figure">4 min</span>
+                    </div>
+                    <span class="topic-tag chip-ideas">Science</span>
+                  </div>
+                </article>
+
+                <article class="story-row" role="listitem" data-topic="Engineering" data-length="5-15">
+                  <div class="story-title-line">
+                    <h3 class="story-title">Designing calm interfaces for focused work</h3>
+                  </div>
+                  <div class="story-meta-row">
+                    <div class="story-meta">
+                      <span>notes.example.org</span>
+                      <span class="meta-dot">·</span>
+                      <span class="meta-progress">7 min left</span>
+                    </div>
+                    <span class="topic-tag chip-tech">Engineering</span>
+                  </div>
+                </article>
+
+                <article class="story-row" role="listitem" data-topic="Career" data-format="video" data-length="15-30">
+                  <div class="story-title-line">
+                    <h3 class="story-title">How small teams ship reliable systems</h3>
+                  </div>
+                  <div class="story-meta-row">
+                    <div class="story-meta">
+                      <span class="meta-video">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+                        video.example.net
+                      </span>
+                      <span class="meta-dot">·</span>
+                      <span class="meta-figure">24:00</span>
+                    </div>
+                    <span class="topic-tag chip-tech">Career</span>
+                  </div>
+                </article>
+
+                <article class="story-row" role="listitem" data-topic="AI" data-length="5-15">
+                  <div class="story-title-line">
+                    <h3 class="story-title">Evaluating local language models on a laptop</h3>
+                  </div>
+                  <div class="story-meta-row">
+                    <div class="story-meta">
+                      <span>example.com</span>
+                      <span class="meta-dot">·</span>
+                      <span class="meta-figure">11 min</span>
+                    </div>
+                    <span class="topic-tag chip-tech">AI</span>
+                  </div>
+                </article>
+
+                <article class="story-row" role="listitem" data-topic="Cooking & baking" data-length="under5">
+                  <div class="story-title-line">
+                    <h3 class="story-title">A simple ratio for weeknight pan sauces</h3>
+                  </div>
+                  <div class="story-meta-row">
+                    <div class="story-meta">
+                      <span>kitchen.example.org</span>
+                      <span class="meta-dot">·</span>
+                      <span class="meta-figure">4 min</span>
+                    </div>
+                    <span class="topic-tag chip-life">Cooking &amp; baking</span>
+                  </div>
+                </article>
+
+                <article class="story-row" role="listitem" data-topic="Philosophy" data-length="15-30">
+                  <div class="story-title-line">
+                    <h3 class="story-title">On attention, craft, and choosing what to ignore</h3>
+                    <svg class="story-star" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-label="Starred">
+                      <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>
+                    </svg>
+                  </div>
+                  <div class="story-meta-row">
+                    <div class="story-meta">
+                      <span>essays.example.com</span>
+                      <span class="meta-dot">·</span>
+                      <span class="meta-figure">18 min</span>
+                    </div>
+                    <span class="topic-tag chip-ideas">Philosophy</span>
+                  </div>
+                </article>
+
+                <article class="story-row" role="listitem" data-topic="Art & craft" data-length="under5">
+                  <div class="story-title-line">
+                    <h3 class="story-title">Notes from a week of sketching every morning</h3>
+                  </div>
+                  <div class="story-meta-row">
+                    <div class="story-meta">
+                      <span>studio.example.com</span>
+                      <span class="meta-dot">·</span>
+                      <span class="meta-done">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                        Read
+                      </span>
+                    </div>
+                    <span class="topic-tag chip-making">Art &amp; craft</span>
+                  </div>
+                </article>
+
+                <article class="story-row" role="listitem" data-topic="Games & streaming" data-length="30+">
+                  <div class="story-title-line">
+                    <h3 class="story-title">The quiet economics of indie game launches</h3>
+                  </div>
+                  <div class="story-meta-row">
+                    <div class="story-meta">
+                      <span>play.example.net</span>
+                      <span class="meta-dot">·</span>
+                      <span class="meta-figure">33 min</span>
+                    </div>
+                    <span class="topic-tag chip-making">Games &amp; streaming</span>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <nav class="tab-bar" aria-label="Main navigation">
+              <div class="tab-item">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4"/>
+                  <line x1="12" y1="2" x2="12" y2="5"/>
+                  <line x1="12" y1="19" x2="12" y2="22"/>
+                  <line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/>
+                  <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/>
+                  <line x1="2" y1="12" x2="5" y2="12"/>
+                  <line x1="19" y1="12" x2="22" y2="12"/>
+                  <line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/>
+                  <line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/>
+                </svg>
+                <span class="tab-label">Today</span>
+              </div>
+              <div class="tab-item is-active" aria-current="page">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/>
+                  <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+                </svg>
+                <span class="tab-label">Inbox</span>
+              </div>
+              <div class="tab-item">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 11a9 9 0 0 1 9 9"/>
+                  <path d="M4 4a16 16 0 0 1 16 16"/>
+                  <circle cx="5" cy="19" r="1"/>
+                </svg>
+                <span class="tab-label">Feed</span>
+              </div>
+              <div class="tab-item">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="5" rx="1"/>
+                  <path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/>
+                  <line x1="10" y1="13" x2="14" y2="13"/>
+                </svg>
+                <span class="tab-label">Archive</span>
+              </div>
+            </nav>
+            <div class="home-indicator" aria-hidden="true"></div>
+          </div>
+        </div>
+        <span class="slot-caption">01 · Inbox (Dark)</span>
+      </div>
+
+      <!-- DARK SCREEN 2: READING VIEW -->
+      <div class="phone-slot">
+        <div class="phone-frame">
+          <div class="phone-screen theme-dark" data-reader="dark">
+            <div class="status-bar">
+              <span class="status-time">9:41</span>
+              <div class="dynamic-island" aria-hidden="true"><span class="island-camera"></span></div>
+              <div class="status-icons" aria-hidden="true">
+                <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor">
+                  <rect x="0" y="7" width="3" height="5" rx="1"/>
+                  <rect x="4.5" y="5" width="3" height="7" rx="1"/>
+                  <rect x="9" y="2.5" width="3" height="9.5" rx="1"/>
+                  <rect x="13.5" y="0" width="3" height="12" rx="1"/>
+                </svg>
+                <svg width="16" height="12" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M2 6.5a15 15 0 0 1 20 0"/>
+                  <path d="M6 10.5a9.5 9.5 0 0 1 12 0"/>
+                  <circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/>
+                </svg>
+                <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+                  <rect x="0.75" y="0.75" width="21" height="10.5" rx="3" stroke="currentColor" stroke-width="1.3"/>
+                  <rect x="2.75" y="2.75" width="17" height="6.5" rx="1.5" fill="currentColor"/>
+                  <path d="M23.5 4v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="reader-progress-track" role="progressbar" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100" aria-label="Reading progress">
+              <div class="reader-progress-fill"></div>
+            </div>
+
+            <div class="reader-nav">
+              <button class="back-btn" type="button" aria-label="Back to Inbox">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"/>
+                </svg>
+              </button>
+            </div>
+
+            <article class="reader-scroll">
+              <h2 class="article-title">Evaluating local language models on a laptop</h2>
+              <div class="article-byline">
+                <span>example.com</span>
+                <span class="meta-dot">·</span>
+                <span class="byline-topic">AI</span>
+                <span class="meta-dot">·</span>
+                <span class="meta-figure">11 min</span>
+              </div>
+
+              <div class="article-body" data-article-body>
+                <p>Running a language model on your own laptop used to be a party trick. Now it is a reasonable way to get work done, as long as you know what you are trading away.</p>
+                <p>This piece walks through a small, repeatable way to compare models on the tasks you actually care about, using nothing more than a laptop and an afternoon.</p>
+
+                <h3 class="article-subheading">Start with your own tasks</h3>
+                <p>Public leaderboards measure what is easy to measure. Your work is rarely on them. Write down twenty prompts from the past month: a summary you needed, a function you asked for, a message you rewrote.</p>
+
+                <blockquote class="article-quote">
+                  A benchmark you wrote yourself is worth ten you read about.
+                </blockquote>
+
+                <pre class="article-code"><code>time-to-first-token: <strong>0.8 s</strong>
+tokens per second:   <strong>42</strong></code></pre>
+              </div>
+
+              <button class="primary-btn" type="button" data-archive-btn>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="5" rx="1"/>
+                  <path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/>
+                  <line x1="10" y1="13" x2="14" y2="13"/>
+                </svg>
+                <span>Archive</span>
+              </button>
+            </article>
+
+            <div class="reader-toolbar" role="toolbar" aria-label="Article actions">
+              <button class="toolbar-btn" type="button" data-text-size aria-label="Text Size">
+                <span class="toolbar-aa">AA</span>
+                <span class="toolbar-btn-label">Text Size</span>
+              </button>
+              <button class="toolbar-btn" type="button" data-star-btn aria-label="Star">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>
+                </svg>
+                <span class="toolbar-btn-label">Star</span>
+              </button>
+              <button class="toolbar-btn" type="button" data-archive-tool aria-label="Archive">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="5" rx="1"/>
+                  <path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/>
+                  <line x1="10" y1="13" x2="14" y2="13"/>
+                </svg>
+                <span class="toolbar-btn-label">Archive</span>
+              </button>
+              <button class="toolbar-btn" type="button" aria-label="More">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="5" cy="12" r="1.5" fill="currentColor"/>
+                  <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+                  <circle cx="19" cy="12" r="1.5" fill="currentColor"/>
+                </svg>
+                <span class="toolbar-btn-label">More</span>
+              </button>
+            </div>
+            <div class="home-indicator" aria-hidden="true"></div>
+          </div>
+        </div>
+        <span class="slot-caption">02 · Reading View (Dark)</span>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<script>
+  (function () {
+    // Appearance switcher (Both / Light / Dark)
+    const switchBtns = document.querySelectorAll('.appearance-btn');
+    const lightGroup = document.getElementById('group-light');
+    const darkGroup = document.getElementById('group-dark');
+
+    switchBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        switchBtns.forEach(b => {
+          b.classList.remove('is-active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-selected', 'true');
+        const view = btn.dataset.view;
+        lightGroup.classList.toggle('is-hidden', view === 'dark');
+        darkGroup.classList.toggle('is-hidden', view === 'light');
+      });
+    });
+
+    // Interactive Inbox filtering (independent per phone)
+    document.querySelectorAll('[data-inbox]').forEach(screen => {
+      const chips = screen.querySelectorAll('.filter-chip');
+      const rows = screen.querySelectorAll('.story-row');
+      const searchInput = screen.querySelector('.search-input');
+      let activeTopic = null;
+      let activeFormat = null;
+      let activeLength = null;
+
+      function applyFilters() {
+        const q = (searchInput.value || '').trim().toLowerCase();
+        rows.forEach(row => {
+          const matchTopic = !activeTopic || row.dataset.topic === activeTopic;
+          const matchFormat = !activeFormat || row.dataset.format === activeFormat;
+          const matchLength = !activeLength || row.dataset.length === activeLength;
+          const matchQuery = !q || row.textContent.toLowerCase().includes(q);
+          row.classList.toggle('is-hidden', !(matchTopic && matchFormat && matchLength && matchQuery));
+        });
+      }
+
+      chips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          if (chip.dataset.topic) {
+            const next = activeTopic === chip.dataset.topic ? null : chip.dataset.topic;
+            activeTopic = next;
+            screen.querySelectorAll('[data-topic].filter-chip').forEach(c =>
+              c.classList.toggle('is-selected', c.dataset.topic === activeTopic)
+            );
+          } else if (chip.dataset.format) {
+            activeFormat = activeFormat === chip.dataset.format ? null : chip.dataset.format;
+            chip.classList.toggle('is-selected', Boolean(activeFormat));
+          } else if (chip.dataset.length) {
+            const next = activeLength === chip.dataset.length ? null : chip.dataset.length;
+            activeLength = next;
+            screen.querySelectorAll('[data-length].filter-chip').forEach(c =>
+              c.classList.toggle('is-selected', c.dataset.length === activeLength)
+            );
+          }
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+    });
+
+    // Interactive Reader controls (Text Size, Star, Archive)
+    document.querySelectorAll('[data-reader]').forEach(screen => {
+      const body = screen.querySelector('[data-article-body]');
+      const sizeBtn = screen.querySelector('[data-text-size]');
+      const starBtn = screen.querySelector('[data-star-btn]');
+      const archiveBtn = screen.querySelector('[data-archive-btn]');
+      const archiveTool = screen.querySelector('[data-archive-tool]');
+      const sizes = ['', 'size-lg', 'size-sm'];
+      let sizeIdx = 0;
+
+      sizeBtn.addEventListener('click', () => {
+        sizeIdx = (sizeIdx + 1) % sizes.length;
+        body.classList.remove('size-lg', 'size-sm');
+        if (sizes[sizeIdx]) body.classList.add(sizes[sizeIdx]);
+      });
+
+      starBtn.addEventListener('click', () => {
+        const poly = starBtn.querySelector('polygon');
+        const starred = poly.getAttribute('fill') === 'currentColor';
+        poly.setAttribute('fill', starred ? 'none' : 'currentColor');
+      });
+
+      function toggleArchive() {
+        const archived = archiveBtn.classList.toggle('is-archived');
+        archiveBtn.querySelector('span').textContent = archived ? 'Archived' : 'Archive';
+      }
+
+      archiveBtn.addEventListener('click', toggleArchive);
+      archiveTool.addEventListener('click', toggleArchive);
+    });
+  })();
+</script>
+</body>
+</html>
