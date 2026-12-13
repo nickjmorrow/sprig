@@ -8,7 +8,7 @@ struct ReaderView: View {
     @EnvironmentObject private var engine: SyncEngine
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
-    @AppStorage("reader.fontStep") private var fontStep = 0
+    @AppStorage("reader.fontStep") private var fontStep = ArticlePage.defaultFontStep
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var item: Item?
     @State private var progress = 0.0
@@ -68,15 +68,11 @@ struct ReaderView: View {
         return Int(UIFontMetrics(forTextStyle: .body).scaledValue(for: CGFloat(step)).rounded())
     }
 
+    /// How far down the article he is, on a track across the top.
     private var progressBar: some View {
-        GeometryReader { proxy in
-            Rectangle()
-                .fill(ThemeColor.accent)
-                .frame(width: proxy.size.width * progress, height: 2)
-                .animate(Motion.press, value: progress)
-        }
-        .frame(height: 2)
-        .accessibilityHidden(true)
+        ProgressLine(progress, thickness: 3)
+            .animate(Motion.press, value: progress)
+            .accessibilityHidden(true)
     }
 
     private func observe() async {

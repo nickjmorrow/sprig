@@ -17,8 +17,8 @@ struct ListFilters: View {
     var isRangeWidened = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.l) {
-            VStack(alignment: .leading, spacing: Space.xs) {
+        VStack(alignment: .leading, spacing: Space.xl) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 SectionLabel("Topics")
                 FilterBar {
                     ForEach(TopicGroup.grouped(shownTopics).flatMap(\.topics), id: \.self) { topic in
@@ -30,7 +30,7 @@ struct ListFilters: View {
                     }
                 }
             }
-            VStack(alignment: .leading, spacing: Space.xs) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 SectionLabel("Format & length")
                 FilterBar {
                     if showsFavorites {

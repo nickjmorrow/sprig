@@ -2,7 +2,8 @@ import SharedUI
 import SprigCore
 import SwiftUI
 
-/// The reader's bottom toolbar.
+/// The reader's bottom toolbar: one floating bar of four actions, Archive filled in the accent as the one that
+/// finishes a story.
 struct ReaderBar: ToolbarContent {
     let item: Item
     @Binding var fontStep: Int
@@ -31,14 +32,14 @@ struct ReaderBar: ToolbarContent {
                     Label("Text Size", systemImage: "textformat.size")
                 }
             }
-            Spacer()
             button(item.favorite ? "Unstar" : "Star", systemImage: item.favorite ? "star.fill" : "star", action: onFavorite)
-                .tint(item.favorite ? Theme.star : nil)
+                .tint(item.favorite ? Theme.star : Theme.text)
                 .sensoryFeedback(.impact(weight: .light), trigger: item.favorite)
-            Spacer()
             if item.location != .archive {
-                button("Archive", systemImage: "archivebox", action: onArchive)
-                Spacer()
+                Button(action: onArchive) {
+                    Label("Archive", systemImage: "archivebox").onProminentButton()
+                }
+                .buttonStyle(.borderedProminent)
             }
             Menu {
                 Button("Mark as Unread", systemImage: "circlebadge", action: onMarkUnread)

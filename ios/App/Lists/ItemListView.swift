@@ -45,8 +45,7 @@ struct ItemListView: View {
     var body: some View {
         NavigationStack(path: $path) {
             list
-            .listStyle(.insetGrouped)
-            .listSectionSpacing(Space.s)
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .background(ThemeColor.background)
             .navigationTitle(title)
@@ -73,7 +72,7 @@ struct ItemListView: View {
         List {
             // The title, search and filters scroll away with the list, as a large title would.
             header
-                .listRowInsets(EdgeInsets(top: Space.s, leading: 0, bottom: Space.s, trailing: 0))
+                .listRowInsets(EdgeInsets(top: Space.s, leading: Space.l, bottom: Space.xl, trailing: Space.l))
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
             Section {
@@ -81,11 +80,13 @@ struct ItemListView: View {
                     // A hidden link under the row keeps the tap target without List's chevron.
                     ItemRow(item: item, searchTerms: searchTerms)
                         .background { NavigationLink(value: item) { EmptyView() }.opacity(0) }
+                        .overlay(alignment: .top) { if item.id != items.first?.id { RowSeparator() } }
                         .contextMenu { Button("Copy Link", systemImage: "link") { copyLink(to: item) } }
                         .swipeActions(edge: .leading) { leadingSwipe(item) }
                         .swipeActions(edge: .trailing) { trailingSwipe(item) }
-                        .listRowBackground(Rectangle().fill(ThemeColor.card))
-                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(cardSlice(for: item))
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(top: 0, leading: Space.l, bottom: 0, trailing: Space.l))
                 }
                 if hasLoaded && items.isEmpty {
                     emptyState
@@ -96,11 +97,35 @@ struct ItemListView: View {
         }
     }
 
+    /// The stories sit on one card with the shared card corners (the system's grouped list rounds them more): each
+    /// row draws its slice of it, the first and last with the corners.
+    private func cardSlice(for item: Item) -> some View {
+        let top = item.id == items.first?.id ? Radius.card : 0
+        let bottom = item.id == items.last?.id ? Radius.card : 0
+        return UnevenRoundedRectangle(
+            topLeadingRadius: top, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom, topTrailingRadius: top,
+            style: .continuous
+        )
+        .fill(ThemeColor.card)
+        .padding(.horizontal, Space.l)
+    }
+
     private var header: some View {
-        VStack(alignment: .leading, spacing: Space.m) {
-            HStack(alignment: .firstTextBaseline) {
+        VStack(alignment: .leading, spacing: Space.xl) {
+            VStack(alignment: .leading, spacing: Space.m) {
+                titleRow
+                searchRow
+            }
+            ListFilters(filter: $filter, topics: chipTopics, counts: topicCounts, showsFavorites: location == .archive,
+                      isRangeWidened: isRangeWidened)
+        }
+    }
+
+    /// The title with how many stories it holds beside it, and Settings at the far end.
+    private var titleRow: some View {
+        HStack(alignment: .center, spacing: Space.s) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                 Text(title).textRole(.display).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: Space.s)
                 if hasLoaded {
                     Text(items.count, format: .number)
                         .textRole(.figureMedium)
@@ -108,40 +133,23 @@ struct ItemListView: View {
                         .accessibilityLabel("\(items.count) stories")
                 }
             }
-            searchRow
-            ListFilters(filter: $filter, topics: chipTopics, counts: topicCounts, showsFavorites: location == .archive,
-                      isRangeWidened: isRangeWidened)
+            Spacer(minLength: Space.s)
+            Button("Settings", systemImage: "gearshape") { showingSettings = true }
+                .labelStyle(.iconOnly)
+                .buttonStyle(.icon)
         }
     }
 
     private var searchRow: some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 6) {
-                Image(systemName: "magnifyingglass").foregroundStyle(ThemeColor.dim)
-                TextField("Search \(title)", text: $searchText)
-                    .focused($isSearching)
-                    .submitLabel(.search)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-                if !searchText.isEmpty {
-                    Button("Clear Search", systemImage: "xmark.circle.fill") { searchText = "" }
-                        .labelStyle(.iconOnly)
-                        .foregroundStyle(ThemeColor.dim)
-                }
-            }
-            .padding(.horizontal, Space.m)
-            .frame(height: 40)
-            .background(ThemeColor.field, in: Capsule())
+        HStack(spacing: Space.s) {
+            SearchField("Search \(title)", text: $searchText)
+                .focused($isSearching)
+                .textInputAutocapitalization(.never)
             if isSearching {
                 Button("Cancel") {
                     searchText = ""
                     isSearching = false
                 }
-            } else {
-                Button("Settings", systemImage: "gearshape") { showingSettings = true }
-                    .labelStyle(.iconOnly)
-                    .font(.title3)
-                    .frame(width: 40, height: 40)
             }
         }
         .animate(value: isSearching)

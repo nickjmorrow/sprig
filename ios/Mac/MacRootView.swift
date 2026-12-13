@@ -12,7 +12,7 @@ struct MacRootView: View {
     @State private var items: [Item] = []
     @State private var isSearchFocused = false
     @State private var isConfigured = ServerSettings.load(from: .standard).isConfigured
-    @AppStorage("reader.fontStep") private var fontStep = 0
+    @AppStorage("reader.fontStep") private var fontStep = ArticlePage.defaultFontStep
 
     var body: some View {
         NavigationSplitView {

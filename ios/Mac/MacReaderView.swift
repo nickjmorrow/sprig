@@ -9,7 +9,7 @@ struct MacReaderView: View {
 
     @EnvironmentObject private var engine: SyncEngine
     @Environment(\.scenePhase) private var scenePhase
-    @AppStorage("reader.fontStep") private var fontStep = 0
+    @AppStorage("reader.fontStep") private var fontStep = ArticlePage.defaultFontStep
     @State private var item: Item?
     @State private var progress = 0.0
     /// What the store holds, so a change made elsewhere (Mark as Unread) isn't undone by closing.
@@ -52,13 +52,9 @@ struct MacReaderView: View {
     }
 
     private var progressBar: some View {
-        GeometryReader { proxy in
-            Rectangle()
-                .fill(ThemeColor.accent)
-                .frame(width: proxy.size.width * progress, height: 2)
-                .animate(Motion.press, value: progress)
-        }
-        .frame(height: 2)
+        ProgressLine(progress, thickness: 3)
+            .animate(Motion.press, value: progress)
+            .accessibilityHidden(true)
     }
 
     /// The story's controls: a small pill at the article's top right, in place of a window toolbar.

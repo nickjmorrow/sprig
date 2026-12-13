@@ -22,7 +22,7 @@ struct ItemRow: View {
         VStack(alignment: .leading, spacing: Space.xs) {
             HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                 Text(item.displayTitle)
-                    .textRole(.headline)
+                    .textRole(.callout, weight: .semibold)
                     .foregroundStyle(isFinished ? ThemeColor.dim : ThemeColor.text)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
@@ -51,7 +51,6 @@ struct ItemRow: View {
     /// Where it's from and how long it is, then its topic in the group's colour.
     private var meta: some View {
         HStack(spacing: Space.xs) {
-            if item.kind == .video { Image(systemName: "play").accessibilityLabel("Video") }
             Text(item.displaySite).lineLimit(1)
             Text("·").accessibilityHidden(true)
             switch item.status {
@@ -62,7 +61,15 @@ struct ItemRow: View {
                 Label("Couldn't fetch", systemImage: "exclamationmark.triangle")
                     .labelStyle(.titleAndIcon)
             case .webOnly where item.kind == .video:
-                Text(item.videoLength).monospacedDigit()
+                // A video's length reads as the text, with the play mark, so it stands apart from a reading time.
+                HStack(spacing: Space.xxs) {
+                    Image(systemName: "play.fill").imageScale(.small).accessibilityHidden(true)
+                    Text(item.videoLength).monospacedDigit()
+                }
+                .fontWeight(.medium)
+                .foregroundStyle(isFinished ? ThemeColor.dim : ThemeColor.text)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Video, \(item.videoLength)")
             case .webOnly:
                 Label("Link only", systemImage: "link").labelStyle(.titleAndIcon)
             case .ready:
@@ -79,7 +86,9 @@ struct ItemRow: View {
     @ViewBuilder
     private var readingTime: some View {
         if isFinished {
-            Label("Read", systemImage: "checkmark").labelStyle(.titleAndIcon)
+            Text("Read")
+                .fontWeight(.medium)
+                .foregroundStyle(isHighlighted ? ThemeColor.text : ThemeColor.done)
         } else if item.progress > 0.02 {
             Text("\(minutesLeft) min left")
                 .fontWeight(.semibold)

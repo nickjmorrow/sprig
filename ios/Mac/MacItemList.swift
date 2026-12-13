@@ -91,27 +91,14 @@ struct MacItemList: View {
 
     /// Sits right above the list it narrows. ⌘F jumps here; Escape clears it and goes back to the list.
     private var searchField: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass").foregroundStyle(ThemeColor.dim)
-            TextField("Search \(title)", text: $searchText)
-                .textFieldStyle(.plain)
-                .focused($searchFieldFocus)
-                .onExitCommand {
-                    searchText = ""
-                    searchFieldFocus = false
-                }
-            if !searchText.isEmpty {
-                Button { searchText = "" } label: { Image(systemName: "xmark.circle.fill") }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(ThemeColor.dim)
+        SearchField("Search \(title)", text: $searchText)
+            .focused($searchFieldFocus)
+            .onExitCommand {
+                searchText = ""
+                searchFieldFocus = false
             }
-        }
-        .textRole(.body)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
-        .background(ThemeColor.field, in: RoundedRectangle(cornerRadius: Radius.small, style: .continuous))
-        .padding(.horizontal, Space.l)
-        .padding(.top, 10)
+            .padding(.horizontal, Space.l)
+            .padding(.top, Space.m)
         .background {
             Button("Find") { searchFieldFocus = true }
                 .keyboardShortcut("f")

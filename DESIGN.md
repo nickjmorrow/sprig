@@ -45,22 +45,22 @@ typography:
     fontSize: "15px"
     fontWeight: 400
   article-title:
-    fontFamily: "ui-serif, New York, Georgia, serif"
-    fontSize: "calc(17px * 1.6)"
+    fontFamily: "-apple-system, system-ui, sans-serif"
+    fontSize: "calc(18px * 1.333)"
     fontWeight: 700
-    lineHeight: 1.16
-    letterSpacing: "-0.015em"
+    lineHeight: 1.25
+    letterSpacing: "-0.02em"
   article-body:
     fontFamily: "ui-serif, New York, Georgia, serif"
-    fontSize: "17px"
+    fontSize: "18px"
     fontWeight: 400
-    lineHeight: 1.62
+    lineHeight: 1.556
     fontFeature: "\"onum\", \"pnum\""
   article-byline:
     fontFamily: "-apple-system, system-ui, sans-serif"
-    fontSize: "0.76em"
-    fontWeight: 600
-    lineHeight: 1.4
+    fontSize: "0.722em"
+    fontWeight: 400
+    lineHeight: 1.385
   article-mono:
     fontFamily: "ui-monospace, Menlo, monospace"
     fontSize: "0.84em"
@@ -131,7 +131,7 @@ components:
 
 Sprig is the read-it-later category standard (Readwise Reader, Matter, Apple News) played straight. Every surface is built from the platform's own parts: plain and inset `List`s, the system segmented control, `.searchable`, system toolbars and tab bar, `NavigationSplitView` on Mac, `ContentUnavailableView` for empty states and SF Symbols for every icon. Color comes from system semantic colors, so light, dark and Increase Contrast work without custom handling. The one owned hue is the icon's sage-teal.
 
-Choosing and reading are two separate voices. The lists are dense, scannable SF Pro: a small colored source tile, the site, a headline of up to two lines, then reading time and topic. The reader drops the chrome and opens a calm New York serif column at about 68 characters, with a 2px tint progress line at the top and the actions in a bottom bar (iPhone) or the window toolbar (Mac).
+Choosing and reading are two separate voices. The lists are dense, scannable SF Pro: a small colored source tile, the site, a headline of up to two lines, then reading time and topic. The reader drops the chrome and opens a calm New York serif column at about 68 characters, with a 3px tint progress line on a hairline track at the top and the actions in a bottom bar (iPhone) or the window toolbar (Mac).
 
 **Key Characteristics:**
 - System components and semantic colors throughout, light and dark.
@@ -179,12 +179,12 @@ System neutrals plus one sage-teal. Native views use the SwiftUI/AppKit semantic
 - **Row headline** (`.headline`, up to 3 lines): story title; turns Dim once a story is 98% read.
 - **Row meta** (`.subheadline`): reading time · topic; the time comes first so it never truncates, semibold Leaf with monospaced digits (primary text on a selected Mac row).
 - **Row site** (`.footnote`, medium, Dim): the source name beside its tile.
-- **Article title** (serif bold, 1.6× the body size, 1.16 line height, -0.015em, balanced wrap).
-- **Article body** (serif 17 / 19 / 21px by the text-size control, 1.62 line height, oldstyle proportional numerals, hanging punctuation, `text-wrap: pretty`). Headings h2 1.3em, h3 1.12em, h4 1em, line height 1.25.
+- **Article title** (SF Pro bold, 1.333× the body size, 1.25 line height, -0.02em, balanced wrap). The title, byline and subheads frame the piece in sans; the piece itself is serif.
+- **Article body** (serif 16 / 18 / 20px by the text-size control, opening at 18, 1.556 line height, oldstyle proportional numerals, hanging punctuation, `text-wrap: pretty`). Subheads are SF Pro semibold: h2 and h3 0.944em, h4 0.889em, line height 1.35.
 - **Article byline** (system sans 600, 0.76em, Dim): site · topic · minutes directly below the title, the minutes in Leaf. Nothing sits above the title. Tables and captions also switch to the system sans.
 
 ### Named Rules
-**The Two Voices Rule.** Interface text is SF Pro at a Dynamic Type style; article text is New York. Don't put the serif in lists or controls, or sans in article paragraphs.
+**The Two Voices Rule.** Interface text is SF Pro at a Dynamic Type style; article text is New York. Don't put the serif in lists or controls, or sans in article paragraphs (an article's title and subheads are sans).
 
 **The Text Styles Rule.** UI sizes come from text styles, not point sizes, so Dynamic Type scales them. The Mac search field (13pt) is the only fixed size. The article's 17/19/21 steps are scaled by the system text size (`UIFontMetrics` body) on iPhone.
 
@@ -203,7 +203,7 @@ Flat. Sprig defines no shadows. Depth comes from the system: the tab bar, toolba
 
 ## Shapes
 
-Continuous corners throughout. Capsules for topic chips; small rounded squares (27% of side, about 5px at 18px) for source tiles; 8px for the Mac search field; 10px for article images and code blocks; 5px for inline code; 16px for tweet cards. Lines are 1px hairlines; the blockquote is marked by a 1px Hairline rule and italic Dim text.
+Continuous corners throughout. Capsules for topic chips; small rounded squares (27% of side, about 5px at 18px) for source tiles; 8px for the Mac search field; 10px for article images and code blocks; 5px for inline code; 16px for tweet cards. Lines are 1px hairlines; the blockquote is marked by a 2px Leaf rule and italic Ink text; a code block sits on the field colour with a 1px line. The story list is one card with 12px corners.
 
 ## Components
 
