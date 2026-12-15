@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The filters above every list, in two shared `FilterBar`s: every topic at once, coloured by its group and in the
 /// groups' order, each with how many stories it holds here; then Videos and the reading time (and Favorites in the
-/// Archive). The caller sets the horizontal padding.
+/// Archive), with the list's order beside them. The caller sets the horizontal padding.
 struct ListFilters: View {
     @Binding var filter: ItemFilter
     let topics: [String]
@@ -33,6 +33,10 @@ struct ListFilters: View {
             VStack(alignment: .leading, spacing: Space.s) {
                 SectionLabel("Format & length")
                 FilterBar {
+                    // The list's order, shortest first unless he picks another; a search that names an order wins.
+                    // The chip reads as the order itself, and lights up once it isn't the usual one.
+                    MenuChip(filter.sort.label, systemImage: "arrow.up.arrow.down", selection: $filter.sort,
+                             options: ParsedQuery.Sort.allCases, resting: .shortest) { $0.label }
                     if showsFavorites {
                         FilterChip("Favorites", systemImage: "star", isOn: filter.favoritesOnly, look: .outlined) {
                             filter.favoritesOnly.toggle()

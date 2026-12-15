@@ -96,6 +96,9 @@ public final class LocalStore: Sendable {
         migrator.registerMigration("v2-snooze") { db in
             try db.alter(table: "item") { t in t.add(column: "snoozedUntil", .datetime) }
         }
+        migrator.registerMigration("v3-image") { db in
+            try db.alter(table: "item") { t in t.add(column: "imageUrl", .text) }
+        }
         return migrator
     }
 
@@ -106,7 +109,7 @@ public final class LocalStore: Sendable {
         [
             "id", "url", "kind", "location", "status", "title", "author", "site", "publishedAt", "savedAt", "excerpt",
             "wordCount", "minutes", "topics", "topicsSource", "favorite", "progress", "feedId", "deleted", "seq",
-            "snoozedUntil",
+            "snoozedUntil", "imageUrl",
         ].map { Column($0) } + [SQL("'' AS contentHtml")]
     }
 
@@ -141,7 +144,7 @@ public final class LocalStore: Sendable {
         if !parsed.kinds.isEmpty { bar.kind = nil }
         let passes = { (item: Item) in bar.passesBar(item) && parsed.matches(item) }
         guard !parsed.terms.isEmpty || !parsed.excludedTerms.isEmpty else {
-            return parsed.sorted(try request.fetchAll(db).filter(passes))
+            return parsed.sorted(try request.fetchAll(db).filter(passes), otherwise: filter.sort)
         }
         // While searching, a list item's excerpt is the passage that matched, for the row to show.
         let matches = try Search.matches(db, location: location, terms: parsed.terms, excluded: parsed.excludedTerms)
@@ -150,7 +153,7 @@ public final class LocalStore: Sendable {
             if !parsed.terms.isEmpty { item.excerpt = (matches[item.id] ?? nil) ?? "" }
             return item
         }
-        return parsed.sorted(found)
+        return parsed.sorted(found, otherwise: filter.sort)
     }
 
     /// The topics, sites and authors a search can name.

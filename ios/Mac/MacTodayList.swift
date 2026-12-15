@@ -23,14 +23,14 @@ struct MacTodayList: View {
                 VStack(alignment: .leading, spacing: Space.xxs) {
                     Text("Today").textRole(.title)
                     // A Mac list header keeps to one line.
-                    Text("Three picks from your Inbox, for today.")
+                    Text("Three picks from your Library, for today.")
                         .textRole(.footnote)
                         .foregroundStyle(ThemeColor.dim)
                 }
                 .padding(.vertical, Space.s)
             } footer: {
                 if let remaining = pick?.remaining, remaining > 0 {
-                    Text("\(remaining) more in your Inbox.")
+                    Text("\(remaining) more in your Library.")
                         .textRole(.footnote)
                         .foregroundStyle(ThemeColor.dim)
                 }
@@ -52,7 +52,7 @@ struct MacTodayList: View {
         engine.update(item, PatchChanges(snoozedUntil: until))
     }
 
-    /// Picks again whenever the Inbox changes: an archived or set-aside story is replaced at once.
+    /// Picks again whenever the Library changes: an archived or set-aside story is replaced at once.
     private func observe() async {
         refresh()
         while !Task.isCancelled {

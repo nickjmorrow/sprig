@@ -45,11 +45,21 @@ public struct Item: Codable, Identifiable, Hashable, Sendable, FetchableRecord, 
     public var seq: Int
     /// "Not now" in the daily pick: left out of it until this time.
     public var snoozedUntil: Date?
+    /// The story's picture (its page's preview, a tweet's photo, a video's frame), for the lists; nil when it has none.
+    public var imageUrl: String?
 
     public static let databaseTableName = "item"
 
     public var displayTitle: String { title ?? url }
     public var displaySite: String { site ?? URL(string: url)?.host() ?? url }
+    public var imageURL: URL? { imageUrl.flatMap(URL.init(string:)) }
+
+    /// How long it takes, when that's known: a video's length, or the reading time. Nil for a link-only page, whose
+    /// few words say nothing about the page, and for no time at all.
+    public var knownMinutes: Int? {
+        guard minutes > 0, status != .webOnly || kind == .video else { return nil }
+        return minutes
+    }
 
     /// Scrolled to (nearly) the bottom.
     public static let finishedProgress = 0.98

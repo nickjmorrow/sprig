@@ -5,7 +5,18 @@ import Foundation
 public struct ParsedQuery: Equatable, Sendable {
     public enum Progress: Sendable { case unread, started, finished }
     public enum Scope: Equatable, Sendable { case tab(Location), everywhere }
-    public enum Sort: Sendable { case newest, oldest, longest, shortest }
+    public enum Sort: String, Codable, CaseIterable, Sendable {
+        case shortest, newest, longest, oldest
+
+        public var label: String {
+            switch self {
+            case .shortest: "Shortest first"
+            case .newest: "Newest first"
+            case .longest: "Longest first"
+            case .oldest: "Oldest first"
+            }
+        }
+    }
 
     /// One recognised part, shown under the search field. Its range is where it sits in the
     /// typed text, counted in characters, so removing the chip removes those words.
@@ -77,13 +88,23 @@ public struct ParsedQuery: Equatable, Sendable {
         }
     }
 
-    public func sorted(_ items: [Item]) -> [Item] {
-        switch sort {
+    /// The search's own order if it names one, else the list's. By length, stories whose time isn't known go last, and
+    /// equal times keep the store's order (newest first).
+    public func sorted(_ items: [Item], otherwise listSort: Sort? = nil) -> [Item] {
+        switch sort ?? listSort {
         case .newest, nil: items // the store's own order
         case .oldest: items.reversed()
-        case .longest: items.sorted { $0.minutes > $1.minutes }
-        case .shortest: items.sorted { $0.minutes < $1.minutes }
+        case .longest: Self.byLength(items, longestFirst: true)
+        case .shortest: Self.byLength(items, longestFirst: false)
         }
+    }
+
+    private static func byLength(_ items: [Item], longestFirst: Bool) -> [Item] {
+        let known = items.enumerated().filter { $0.element.knownMinutes != nil }.sorted { a, b in
+            let (x, y) = (a.element.minutes, b.element.minutes)
+            return x == y ? a.offset < b.offset : (longestFirst ? x > y : x < y)
+        }
+        return known.map(\.element) + items.filter { $0.knownMinutes == nil }
     }
 }
 
@@ -262,8 +283,8 @@ private struct QueryReader {
         (["oldest"], .oldest, "Oldest first"), (["longest"], .longest, "Longest first"),
         (["shortest"], .shortest, "Shortest first"), (["quickest"], .shortest, "Shortest first"),
     ]
-    static let tabs: [String: Location] = ["inbox": .inbox, "feed": .feed, "archive": .archive]
-    static let tabLabels: [Location: String] = [.inbox: "In Inbox", .feed: "In Feed", .archive: "In Archive"]
+    static let tabs: [String: Location] = ["library": .inbox, "inbox": .inbox, "feed": .feed, "archive": .archive]
+    static let tabLabels: [Location: String] = [.inbox: "In Library", .feed: "In Feed", .archive: "In Archive"]
     static let everywherePhrases: [[String]] = [["across", "all", "tabs"], ["in", "all", "tabs"], ["all", "tabs"], ["everywhere"], ["anywhere"]]
     static let sourcePrepositions: Set<String> = ["from", "by", "via", "on", "at"]
     static let longestSourceName = 3

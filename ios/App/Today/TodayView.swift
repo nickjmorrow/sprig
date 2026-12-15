@@ -2,14 +2,13 @@ import SharedUI
 import SprigCore
 import SwiftUI
 
-/// What the app opens on: today's three picks from the Inbox, instead of the whole pile, with the Inbox a tap away.
+/// What the app opens on: today's three picks from the Library, with the whole Library a tap away.
 struct TodayView: View {
     @Binding var path: [Item]
     let openInbox: () -> Void
 
     @EnvironmentObject private var engine: SyncEngine
     @State private var pick: DailyPick?
-    @State private var inboxCount = 0
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -47,8 +46,7 @@ struct TodayView: View {
             Spacer(minLength: Space.s)
             Button(action: openInbox) {
                 HStack(spacing: Space.xs) {
-                    Text("Inbox")
-                    Text(inboxCount, format: .number).monospacedDigit()
+                    Text("Library")
                     Image(systemName: "chevron.right").textRole(.footnote)
                 }
                 .textRole(.headline)
@@ -57,7 +55,7 @@ struct TodayView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.pressable)
-            .accessibilityLabel("Inbox, \(inboxCount) stories")
+            .accessibilityLabel("Library")
         }
     }
 
@@ -66,13 +64,13 @@ struct TodayView: View {
         engine.update(item, PatchChanges(snoozedUntil: until))
     }
 
-    /// Picks again whenever the Inbox changes: an archived or set-aside story is replaced at once.
+    /// Picks again whenever the Library changes: an archived or set-aside story is replaced at once.
     private func observe() async {
-        refresh(inbox: nil)
+        refresh()
         while !Task.isCancelled {
             do {
-                for try await inbox in engine.store.observe(ItemFilter(location: .inbox)) {
-                    refresh(inbox: inbox)
+                for try await _ in engine.store.observe(ItemFilter(location: .inbox)) {
+                    refresh()
                 }
             } catch {
                 try? await Task.sleep(for: .seconds(1))
@@ -80,8 +78,7 @@ struct TodayView: View {
         }
     }
 
-    private func refresh(inbox: [Item]?) {
+    private func refresh() {
         pick = try? engine.store.dailyPick()
-        inboxCount = inbox?.count ?? (try? engine.store.items(ItemFilter(location: .inbox)).count) ?? 0
     }
 }

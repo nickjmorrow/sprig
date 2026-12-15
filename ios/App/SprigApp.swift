@@ -72,8 +72,8 @@ struct RootView: View {
             Tab("Today", systemImage: "sun.max", value: Location?.none) {
                 TodayView(path: $todayPath) { tab = .inbox }
             }
-            Tab("Inbox", systemImage: "tray", value: Location?.some(.inbox)) {
-                ItemListView(location: .inbox, title: "Inbox", path: path(.inbox))
+            Tab("Library", systemImage: "books.vertical", value: Location?.some(.inbox)) {
+                ItemListView(location: .inbox, title: "Library", path: path(.inbox))
             }
             Tab("Feed", systemImage: "dot.radiowaves.up.forward", value: Location?.some(.feed)) {
                 ItemListView(location: .feed, title: "Feed", path: path(.feed))
@@ -91,7 +91,7 @@ struct RootView: View {
         .onOpenURL(perform: open)
     }
 
-    /// Simulator runs can open on a tab, for screenshots: SIMCTL_CHILD_SPRIG_TAB=inbox. Today otherwise.
+    /// Simulator runs can open on a tab, for screenshots: SIMCTL_CHILD_SPRIG_TAB=inbox (the Library). Today otherwise.
     private static var launchTab: Location? {
         #if DEBUG
         ProcessInfo.processInfo.environment["SPRIG_TAB"].flatMap(Location.init(rawValue:))

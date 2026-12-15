@@ -108,7 +108,7 @@ struct MacItemList: View {
 
     private var title: String {
         switch location {
-        case .inbox: "Inbox"
+        case .inbox: "Library"
         case .feed: "Feed"
         case .archive: "Archive"
         }
@@ -130,7 +130,7 @@ struct MacItemList: View {
 
     private var emptySymbol: String {
         switch location {
-        case .inbox: "tray"
+        case .inbox: "books.vertical"
         case .feed: "dot.radiowaves.up.forward"
         case .archive: "archivebox"
         }
@@ -152,10 +152,10 @@ struct MacItemList: View {
         case .inbox:
             Button("Archive", systemImage: "archivebox") { engine.archive(item) }
         case .feed:
-            Button("Keep in Inbox", systemImage: "tray.and.arrow.down") { engine.update(item, PatchChanges(location: .inbox)) }
+            Button("Keep in Library", systemImage: "books.vertical") { engine.update(item, PatchChanges(location: .inbox)) }
             Button("Archive", systemImage: "archivebox") { engine.archive(item) }
         case .archive:
-            Button("Move to Inbox", systemImage: "tray") { engine.update(item, PatchChanges(location: .inbox)) }
+            Button("Move to Library", systemImage: "books.vertical") { engine.update(item, PatchChanges(location: .inbox)) }
         }
         Button(item.favorite ? "Unstar" : "Star", systemImage: item.favorite ? "star.slash" : "star") {
             engine.update(item, PatchChanges(favorite: !item.favorite))

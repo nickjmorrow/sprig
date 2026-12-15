@@ -23,7 +23,8 @@
    "progress": 0.0,
    "feed_id": null,
    "deleted": false,
-   "seq": 4
+   "seq": 4,
+   "image_url": "https://example.com/lead.jpg"
   },
   {
    "id": "d8195458-d7bc-457d-b641-f076a91cb4d7",

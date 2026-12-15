@@ -45,11 +45,10 @@ public enum TopicGroup: String, CaseIterable, Sendable {
 }
 
 public extension LocalStore {
-    /// How many stories each topic would show with the rest of the filter as it is (tab, length, kind, search).
+    /// How many stories each topic holds in the filter's tab, whatever else the bar or the search picks, so the chips
+    /// keep their counts and their places as he filters.
     func topicCounts(_ filter: ItemFilter) throws -> [String: Int] {
-        var anyTopic = filter
-        anyTopic.topic = nil
-        let items = try db.read { try Self.fetchItems($0, anyTopic) }
+        let items = try db.read { try Self.fetchItems($0, ItemFilter(location: filter.location)) }
         return items.reduce(into: [:]) { counts, item in
             for topic in item.topics { counts[topic, default: 0] += 1 }
         }

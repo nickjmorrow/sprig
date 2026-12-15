@@ -10,7 +10,7 @@ import Testing
     #expect(TopicGroup.of("Art & craft") == .makingAndPlay)
 }
 
-@Test func topicCountsFollowTheRestOfTheFilter() throws {
+@Test func topicCountsHoldStillWhileHeFilters() throws {
     let store = try LocalStore.inMemory()
     try store.upsert([
         makeItem(minutes: 3, topics: ["AI", "Career"]),
@@ -18,6 +18,7 @@ import Testing
         makeItem(location: .feed, minutes: 3, topics: ["AI"]),
     ])
     #expect(try store.topicCounts(ItemFilter(location: .inbox)) == ["AI": 2, "Career": 1])
-    // A chosen topic doesn't shrink the others' counts; the time range does.
-    #expect(try store.topicCounts(ItemFilter(location: .inbox, range: .under5, topic: "Career")) == ["AI": 1, "Career": 1])
+    // Neither a chosen topic nor a time range changes the counts, so no chip changes width or disappears.
+    #expect(try store.topicCounts(ItemFilter(location: .inbox, range: .under5, topic: "Career")) == ["AI": 2, "Career": 1])
+    #expect(try store.topicCounts(ItemFilter(location: .inbox, kind: .video)) == ["AI": 2, "Career": 1])
 }

@@ -45,7 +45,7 @@ struct StoryCommands: Commands {
             Button("Archive") { actions?.archive?() }
                 .keyboardShortcut("e", modifiers: [])
                 .disabled(actions?.archive == nil)
-            Button(actions?.item.location == .feed ? "Keep in Inbox" : "Move to Inbox") { actions?.moveToInbox?() }
+            Button(actions?.item.location == .feed ? "Keep in Library" : "Move to Library") { actions?.moveToInbox?() }
                 .keyboardShortcut("i", modifiers: [])
                 .disabled(actions?.moveToInbox == nil)
             Button(actions?.item.favorite == true ? "Unstar" : "Star") { actions?.toggleStar() }

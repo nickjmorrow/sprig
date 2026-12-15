@@ -18,7 +18,16 @@ struct ItemRow: View {
         }
     }
 
+    /// The words, and the story's picture beside them when it has one.
     private var content: some View {
+        HStack(alignment: .top, spacing: Space.m) {
+            words
+            if let url = item.imageURL { StoryThumbnail(url: url) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var words: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                 Text(item.displayTitle)
@@ -43,7 +52,6 @@ struct ItemRow: View {
             }
             meta
         }
-        .accessibilityElement(children: .combine)
     }
 
     private var isFinished: Bool { item.isFinished }

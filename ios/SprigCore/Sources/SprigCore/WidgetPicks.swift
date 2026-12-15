@@ -28,7 +28,7 @@ public struct WidgetPicks: Equatable, Sendable {
             .map { (item: $0, score: Self.score(of: $0.id, seed: seed)) }
             .sorted { $0.score > $1.score }
             .map(\.item)
-        let short = drawn.filter { $0.shortTime != nil && $0.minutes < Self.shortMinutes }
+        let short = drawn.filter { ($0.knownMinutes ?? .max) < Self.shortMinutes }
         if let lead = short.first(where: { $0.kind != .tweet }) ?? short.first,
            let index = drawn.firstIndex(where: { $0.id == lead.id }) {
             drawn.insert(drawn.remove(at: index), at: 0)
@@ -57,7 +57,7 @@ extension Item {
     /// it runs; everything else's is the server's reading time (words at 238 a minute). Nil when there's no telling: a
     /// link-only page (its few words say nothing about the page) or no time at all.
     public var shortTime: String? {
-        guard minutes > 0, status != .webOnly || kind == .video else { return nil }
+        guard let minutes = knownMinutes else { return nil }
         guard minutes >= 60 else { return "\(minutes)m" }
         let rest = minutes % 60
         return rest == 0 ? "\(minutes / 60)h" : "\(minutes / 60)h \(rest)m"

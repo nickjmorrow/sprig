@@ -3,7 +3,7 @@ import SprigCore
 import SwiftUI
 import WidgetKit
 
-/// Home-screen widget: a few unread Inbox stories picked at random for the day, as even rows. Tapping a row opens
+/// Home-screen widget: a few unread Library stories picked at random for the day, as even rows. Tapping a row opens
 /// it in the app's reader.
 @main
 struct UpNextWidget: Widget {
@@ -14,7 +14,7 @@ struct UpNextWidget: Widget {
             PicksView(picks: entry.picks).themeOnly(.sprig)
         }
         .configurationDisplayName("Up next")
-        .description("A few random stories from your Inbox, new each day.")
+        .description("A few random stories from your Library, new each day.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         .contentMarginsDisabled()
     }
@@ -67,7 +67,7 @@ struct PicksView: View {
         // The time column is as wide as the widest time shown, so titles keep the rest.
         let widestTime = shown.compactMap(\.shortTime).max { $0.count < $1.count }
         if shown.isEmpty {
-            Text("Inbox is clear").font(Plate.meta).foregroundStyle(PlateInk.muted)
+            Text("Nothing saved yet").font(Plate.meta).foregroundStyle(PlateInk.muted)
         } else {
             VStack(spacing: 0) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, item in

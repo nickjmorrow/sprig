@@ -2,7 +2,7 @@ import SharedUI
 import SprigCore
 import SwiftUI
 
-/// Inbox, Feed or Archive: the filter bar, then the matching items, newest first.
+/// Library, Feed or Archive: the filter bar, then the matching items, shortest first unless he picks another order.
 struct ItemListView: View {
     let location: Location
     let title: String
@@ -121,12 +121,13 @@ struct ItemListView: View {
         }
     }
 
-    /// The title with how many stories it holds beside it, and Settings at the far end.
+    /// The title with how many stories it holds beside it, and Settings at the far end. The Library shows no count:
+    /// it is a shelf to pick from, not a pile to clear.
     private var titleRow: some View {
         HStack(alignment: .center, spacing: Space.s) {
             HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                 Text(title).textRole(.display).accessibilityAddTraits(.isHeader)
-                if hasLoaded {
+                if hasLoaded && location != .inbox {
                     Text(items.count, format: .number)
                         .textRole(.figureMedium)
                         .foregroundStyle(ThemeColor.dim)
@@ -174,7 +175,7 @@ struct ItemListView: View {
     private var emptySymbol: String {
         if isFiltered { return filter.isSearching ? "magnifyingglass" : "line.3.horizontal.decrease" }
         switch location {
-        case .inbox: return "tray"
+        case .inbox: return "books.vertical"
         case .feed: return "dot.radiowaves.up.forward"
         case .archive: return "archivebox"
         }
@@ -184,7 +185,7 @@ struct ItemListView: View {
         if filter.isSearching { return "No Results" }
         if isFiltered { return "Nothing Matches" }
         switch location {
-        case .inbox: return "Inbox Zero"
+        case .inbox: return "Nothing Saved Yet"
         case .feed: return "All Caught Up"
         case .archive: return "Nothing Archived"
         }
@@ -207,10 +208,10 @@ struct ItemListView: View {
             Button { engine.archive(item) } label: { Label("Archive", systemImage: "archivebox") }
                 .tint(ThemeColor.warning)
         case .feed:
-            Button { engine.update(item, PatchChanges(location: .inbox)) } label: { Label("Keep", systemImage: "tray.and.arrow.down") }
+            Button { engine.update(item, PatchChanges(location: .inbox)) } label: { Label("Keep", systemImage: "books.vertical") }
                 .tint(Theme.accent)
         case .archive:
-            Button { engine.update(item, PatchChanges(location: .inbox)) } label: { Label("Inbox", systemImage: "tray") }
+            Button { engine.update(item, PatchChanges(location: .inbox)) } label: { Label("Library", systemImage: "books.vertical") }
                 .tint(ThemeColor.info)
         }
     }

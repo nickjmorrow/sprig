@@ -2,7 +2,7 @@ import SharedUI
 import SprigCore
 import SwiftUI
 
-/// Sidebar (Today, Inbox, Feed, Archive), the story list, and the reader.
+/// Sidebar (Today, Library, Feed, Archive), the story list, and the reader.
 struct MacRootView: View {
     @EnvironmentObject private var engine: SyncEngine
     @Environment(\.openSettings) private var openSettings
@@ -41,7 +41,7 @@ struct MacRootView: View {
     private var sidebar: some View {
         List(selection: $section) {
             Label("Today", systemImage: "sun.max").tag(SidebarSection.today)
-            SidebarRow(title: "Inbox", systemImage: "tray", location: .inbox, countsUnread: true).tag(SidebarSection.place(.inbox))
+            SidebarRow(title: "Library", systemImage: "books.vertical", location: .inbox, countsUnread: false).tag(SidebarSection.place(.inbox))
             SidebarRow(title: "Feed", systemImage: "dot.radiowaves.up.forward", location: .feed, countsUnread: true)
                 .tag(SidebarSection.place(.feed))
             SidebarRow(title: "Archive", systemImage: "archivebox", location: .archive, countsUnread: false)
