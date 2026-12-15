@@ -19,9 +19,12 @@ log = logging.getLogger(__name__)
 
 POLL_INTERVAL = 30 * 60
 ENTRIES_PER_CHECK = 20
-MAX_ENTRY_AGE = timedelta(days=14)
+# The Feed is today's news: a post older than this is neither picked up nor kept. Saving one to the Library
+# (location "inbox") or starring it keeps it for good.
+NEWS_WINDOW = timedelta(hours=36)
+MAX_ENTRY_AGE = NEWS_WINDOW
 FULL_CONTENT_WORDS = 150  # feeds that carry the whole post save a page fetch
-FEED_ITEM_LIFETIME = timedelta(days=30)
+FEED_ITEM_LIFETIME = NEWS_WINDOW
 PURGE_AFTER = timedelta(days=7)
 
 
@@ -97,7 +100,7 @@ def poll_feed(store: Store, feed: dict, http: httpx.Client, *, now: datetime) ->
     for entry in entries[:ENTRIES_PER_CHECK]:
         if entry.published_at and entry.published_at < oldest:
             continue
-        if store.find_by_canonical(entry.url):
+        if store.find_by_canonical(entry.url) or store.dropped_from_feed(entry.url):
             continue
         store.create_item(
             entry.url,

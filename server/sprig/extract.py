@@ -30,6 +30,34 @@ class Extracted:
     text: str
     kind: str | None = None  # set when the content turned out to be another kind than the link suggested
     minutes: int | None = None  # set when the time it takes isn't the reading time of the text (a video's length)
+    image: str | None = None  # the page's own preview picture (og:image), when it names one
+
+
+MIN_IMAGE_SIDE = 64  # a smaller picture is an icon, a spacer or a tracking pixel, not the story's picture
+
+
+def web_address(url: str | None, base: str) -> str | None:
+    """An absolute http(s) link to a picture a list row can load, or None (data: URIs, SVG logos)."""
+    if not url or url.startswith("data:"):
+        return None
+    absolute = urljoin(base, url.strip())
+    parts = urlsplit(absolute)
+    if parts.scheme not in ("http", "https") or parts.path.lower().endswith(".svg"):
+        return None
+    return absolute
+
+
+def first_image(content_html: str, base: str) -> str | None:
+    """The first picture in what the reader shows (or a video's poster frame), for a story with no preview of its own."""
+    if "<img" not in content_html and "poster=" not in content_html:
+        return None
+    for element in lxml.html.fromstring(f"<div>{content_html}</div>").iter("img", "video"):
+        sides = [element.get(name, "") for name in ("width", "height")]
+        if any(side.isdigit() and int(side) < MIN_IMAGE_SIDE for side in sides):
+            continue
+        if found := web_address(element.get("src" if element.tag == "img" else "poster"), base):
+            return found
+    return None
 
 
 def site_of(url: str) -> str:
@@ -215,6 +243,7 @@ def extract_article(html: str, url: str) -> Extracted:
         author=metadata.author if metadata else None,
         site=site_of(url),
         published_at=metadata.date if metadata else None,
+        image=web_address(metadata.image, url) if metadata else None,
         html=drop_title_heading(clean_html(restore_structure(body, structure, figure_captions(html, url)), url), title),
         text=text,
     )

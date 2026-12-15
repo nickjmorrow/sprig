@@ -13,7 +13,7 @@ import httpx
 import lxml.html
 import pypdf
 
-from sprig.extract import Extracted, extract_article, site_of
+from sprig.extract import Extracted, extract_article, first_image, site_of, web_address
 from sprig.store import Store
 from sprig.tagger import Tagger
 from sprig.timing import minutes_for, word_count
@@ -112,6 +112,7 @@ def extract_video(page_html: str) -> Extracted | None:
         text=text,
         kind="video",
         minutes=max(1, round(seconds / 60)),
+        image=web_address(page.xpath('string(//meta[@property="og:image"]/@content)'), "https://www.youtube.com/"),
     )
 
 
@@ -216,11 +217,29 @@ def process_item(store: Store, item_id: str, *, http: httpx.Client, tagger: Tagg
         content_html=extracted.html,
         word_count=words,
         minutes=extracted.minutes or minutes_for(words),
+        image_url=extracted.image or first_image(extracted.html, item["url"]),
         last_error=None,
     )
     if tagger is None or item["topics_source"] == "you":  # his own topics survive a re-fetch
         return store.get_item(item_id)
     return tag_item(store, item_id, tagger)
+
+
+def backfill_images(store: Store, http: httpx.Client) -> int:
+    """Gives stories saved before pictures were kept a picture: the first one in what's stored, else the page's own
+    preview (a page fetch, so only for links that are pages). Returns how many got one."""
+    filled = 0
+    for item in store.without_image():
+        image = first_image(item["content_html"], item["url"])
+        if not image and item["kind"] in ("article", "video") and not tweet_id(item["url"]):
+            try:
+                image = fetch_page(item["url"], http).image
+            except FetchError as error:
+                log.info("no picture for %s: %s", item["id"], error)
+        if image:
+            store.update_item(item["id"], image_url=image)
+            filled += 1
+    return filled
 
 
 def tag_item(store: Store, item_id: str, tagger: Tagger) -> dict:

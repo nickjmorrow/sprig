@@ -53,6 +53,7 @@ def main(argv: list[str] | None = None) -> None:
     token.add_argument("action", choices=["add"])
     token.add_argument("label", help="which device, e.g. iphone")
     commands.add_parser("import-reader", help="import Reader's inbox and Later (needs READWISE_TOKEN)")
+    commands.add_parser("backfill-images", help="find pictures for stories saved before pictures were kept")
     opml = commands.add_parser("import-opml", help="subscribe to every feed in an OPML file")
     opml.add_argument("file", type=Path)
     args = parser.parse_args(argv)
@@ -77,3 +78,8 @@ def main(argv: list[str] | None = None) -> None:
         if not args.file.exists():
             sys.exit(f"No such file: {args.file}")
         print(f"{import_opml(open_store(), args.file)} feeds added")
+    elif args.command == "backfill-images":
+        from sprig.pipeline import backfill_images
+
+        with httpx.Client() as http:
+            print(f"{backfill_images(open_store(), http)} stories got a picture")

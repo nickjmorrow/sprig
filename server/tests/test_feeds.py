@@ -8,7 +8,7 @@ from sprig.feeds import parse_feed, poll_feed, prune
 
 from conftest import fixture_bytes
 
-NOW = datetime(2026, 10, 27, 12, 0, tzinfo=UTC)
+NOW = datetime(2026, 10, 24, 20, 0, tzinfo=UTC)  # both recent fixture posts are under 36 hours old
 FEED_URL = "https://blog.example.com/feed.xml"
 
 
@@ -69,13 +69,13 @@ def test_poll_records_errors(store):
     assert "500" in store.get_feed(feed["id"])["last_error"]
 
 
-def test_prune_deletes_only_stale_unkept_feed_items(store):
-    old = (NOW - timedelta(days=31)).isoformat()
+def test_prune_keeps_the_feed_to_today_s_news(store):
+    old = (NOW - timedelta(hours=37)).isoformat()
     stale = store.create_item("https://a.example/1", location="feed", saved_at=old)
     kept = store.create_item("https://a.example/2", location="inbox", saved_at=old)
     starred = store.create_item("https://a.example/3", location="feed", saved_at=old)
     store.update_item(starred["id"], favorite=True)
-    fresh = store.create_item("https://a.example/4", location="feed", saved_at=NOW.isoformat())
+    fresh = store.create_item("https://a.example/4", location="feed", saved_at=(NOW - timedelta(hours=30)).isoformat())
     seq_before = store.changes_since(0)[0]
 
     assert prune(store, now=NOW) == 1
@@ -110,3 +110,13 @@ def test_adding_something_that_is_not_a_feed(store):
     app = create_app(store, {"t": "iphone"}, http=serving(b"<html><body>hi</body></html>"))
     response = TestClient(app).post("/api/feeds", json={"url": "https://example.com"}, headers={"Authorization": "Bearer t"})
     assert response.status_code == 422
+
+
+def test_a_pruned_post_the_feed_still_lists_does_not_come_back(store):
+    feed = store.add_feed(FEED_URL, "Example", "blog.example.com")
+    poll_feed(store, feed, serving(fixture_bytes("feed.xml")), now=NOW)
+    first = [i for i in store.changes_since(0)[1] if not i["deleted"]]
+    later = NOW + timedelta(hours=40)
+    assert prune(store, now=later) == len(first) > 0
+    feed = store.get_feed(feed["id"]) | {"etag": None, "last_modified": None}
+    assert poll_feed(store, feed, serving(fixture_bytes("feed.xml")), now=NOW) == 0

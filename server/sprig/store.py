@@ -63,7 +63,8 @@ CREATE TABLE IF NOT EXISTS items (
     field_times TEXT NOT NULL DEFAULT '{}',
     tag_attempts INTEGER NOT NULL DEFAULT 0,
     last_error TEXT,
-    snoozed_until TEXT
+    snoozed_until TEXT,
+    image_url TEXT
 );
 CREATE INDEX IF NOT EXISTS items_seq ON items(seq);
 CREATE INDEX IF NOT EXISTS items_status ON items(status, saved_at);
@@ -111,6 +112,8 @@ class Store:
         columns = {row[1] for row in self._db.execute("PRAGMA table_info(items)")}
         if "snoozed_until" not in columns:  # "Not now" in the daily pick
             self._db.execute("ALTER TABLE items ADD COLUMN snoozed_until TEXT")
+        if "image_url" not in columns:  # the story's picture, for the lists
+            self._db.execute("ALTER TABLE items ADD COLUMN image_url TEXT")
 
     @staticmethod
     def now() -> str:
@@ -192,6 +195,24 @@ class Store:
         with self._lock:
             row = self._db.execute("SELECT * FROM items WHERE canonical_url = ? AND deleted = 0", (canonical_url(url),)).fetchone()
             return self._row_to_item(row)
+
+    def dropped_from_feed(self, url: str) -> bool:
+        """The Feed already had this post and let it go; a feed that still lists it must not bring it back."""
+        prefix = f"{canonical_url(url)}#deleted:"
+        with self._lock:
+            row = self._db.execute(
+                "SELECT 1 FROM items WHERE deleted = 1 AND location = 'feed' AND substr(canonical_url, 1, ?) = ? LIMIT 1",
+                (len(prefix), prefix),
+            ).fetchone()
+            return row is not None
+
+    def without_image(self) -> list[dict]:
+        """Readable stories with no picture yet: those saved before pictures were kept."""
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT * FROM items WHERE deleted = 0 AND image_url IS NULL AND status IN ('ready', 'web_only') ORDER BY saved_at DESC"
+            ).fetchall()
+            return [self._row_to_item(row) for row in rows]
 
     def update_item(self, item_id: str, **fields) -> dict:
         for field in JSON_FIELDS:
