@@ -1,9 +1,8 @@
 import Foundation
 
-/// What the home-screen widget shows: a few unread Inbox stories drawn at random, the same all day and new the next.
+/// What the home-screen widget shows: a few unread Library stories drawn at random, the same all day and new the next.
 ///
-/// The draw is pure random: every unread story (not started, and ready to read and not set aside, as
-/// `DailyPick.canPick` says) gets a score from the day and its own id, and the highest come first. So reloads keep the
+/// The draw is pure random: every unread story (not started, and ready to read and not set aside, as `canPick` says) gets a score from the day and its own id, and the highest come first. So reloads keep the
 /// order, and archiving one story moves the rest up without reshuffling them. One exception, since short things invite
 /// picking up: the first row is the best-scored story under five minutes, an article or video when there is one, else a
 /// tweet.
@@ -24,7 +23,7 @@ public struct WidgetPicks: Equatable, Sendable {
     public init(inbox: [Item], now: Date, calendar: Calendar = .current) {
         let seed = UInt64(bitPattern: Int64(calendar.startOfDay(for: now).timeIntervalSince1970))
         var drawn = inbox
-            .filter { $0.progress < Self.startedProgress && DailyPick.canPick($0, now: now) }
+            .filter { $0.progress < Self.startedProgress && Self.canPick($0, now: now) }
             .map { (item: $0, score: Self.score(of: $0.id, seed: seed)) }
             .sorted { $0.score > $1.score }
             .map(\.item)
@@ -36,8 +35,19 @@ public struct WidgetPicks: Equatable, Sendable {
         items = Array(drawn.prefix(Self.size))
     }
 
+    /// Ready to read (or a link or video to open), not finished, and not set aside: a story the old Today screen's
+    /// "Not now" snoozed stays out until its time is up.
+    static func canPick(_ item: Item, now: Date) -> Bool {
+        guard !item.deleted, item.location == .inbox, item.status == .ready || item.status == .webOnly, !item.isFinished else { return false }
+        return (item.snoozedUntil ?? .distantPast) <= now
+    }
+
+    static func fnv1a(_ text: String) -> UInt64 {
+        text.utf8.reduce(0xCBF2_9CE4_8422_2325) { ($0 ^ UInt64($1)) &* 0x100_0000_01B3 }
+    }
+
     static func score(of id: String, seed: UInt64) -> UInt64 {
-        var generator = SeededGenerator(seed: seed ^ DailyPick.fnv1a(id))
+        var generator = SeededGenerator(seed: seed ^ Self.fnv1a(id))
         return generator.next()
     }
 }

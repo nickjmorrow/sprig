@@ -62,23 +62,19 @@ struct SprigApp: App {
 
 struct RootView: View {
     @EnvironmentObject private var engine: SyncEngine
-    /// nil is Today, where the app opens.
-    @State private var tab: Location? = Self.launchTab
+    /// The app opens on the Library.
+    @State private var tab: Location = Self.launchTab
     @State private var paths: [Location: [Item]] = [:]
-    @State private var todayPath: [Item] = []
 
     var body: some View {
         TabView(selection: $tab) {
-            Tab("Today", systemImage: "sun.max", value: Location?.none) {
-                TodayView(path: $todayPath) { tab = .inbox }
-            }
-            Tab("Library", systemImage: "books.vertical", value: Location?.some(.inbox)) {
+            Tab("Library", systemImage: "books.vertical", value: Location.inbox) {
                 ItemListView(location: .inbox, title: "Library", path: path(.inbox))
             }
-            Tab("Feed", systemImage: "dot.radiowaves.up.forward", value: Location?.some(.feed)) {
+            Tab("Feed", systemImage: "dot.radiowaves.up.forward", value: Location.feed) {
                 ItemListView(location: .feed, title: "Feed", path: path(.feed))
             }
-            Tab("Archive", systemImage: "archivebox", value: Location?.some(.archive)) {
+            Tab("Archive", systemImage: "archivebox", value: Location.archive) {
                 ItemListView(location: .archive, title: "Archive", path: path(.archive))
             }
         }
@@ -91,18 +87,17 @@ struct RootView: View {
         .onOpenURL(perform: open)
     }
 
-    /// Simulator runs can open on a tab, for screenshots: SIMCTL_CHILD_SPRIG_TAB=inbox (the Library). Today otherwise.
-    private static var launchTab: Location? {
+    /// Simulator runs can open on another tab, for screenshots: SIMCTL_CHILD_SPRIG_TAB=feed. The Library otherwise.
+    private static var launchTab: Location {
         #if DEBUG
-        ProcessInfo.processInfo.environment["SPRIG_TAB"].flatMap(Location.init(rawValue:))
+        ProcessInfo.processInfo.environment["SPRIG_TAB"].flatMap(Location.init(rawValue:)) ?? .inbox
         #else
-        nil
+        .inbox
         #endif
     }
 
     private var isOnAList: Bool {
-        guard let tab else { return todayPath.isEmpty }
-        return paths[tab, default: []].isEmpty
+        paths[tab, default: []].isEmpty
     }
 
     private func path(_ location: Location) -> Binding<[Item]> {

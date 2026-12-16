@@ -6,9 +6,9 @@ A self-hosted read-it-later app: a small Python server saves articles, X posts a
 
 ## What it does
 
-- **Saving.** Share a link to Sprig from any iPhone app, or subscribe to RSS and Atom feeds. Saved links land in the Inbox; new feed posts land in the Feed, where each is kept (moved to the Inbox) or archived.
+- **Saving.** Share a link to Sprig from any iPhone app, or subscribe to RSS and Atom feeds. Saved links land in the Library; new feed posts land in the Feed, where each is kept (moved to the Library) or archived.
 - **Reading time and topics.** Every item gets a reading time from its word count and one to three topics from your own short list, picked by Claude Haiku. The time range (Under 5, 5–15, 15–30, 30+) and the topics are the first thing on every list; a Topics chip opens every topic at once, in coloured groups with how many stories each holds. Correct a topic and later picks follow the correction.
-- **Today.** The apps open on three picks from the Inbox (one quick, one medium, one long or a video) in different topics, leaning to things saved long ago, each with a line saying why. Not now sets one aside for two weeks and Never archives it; either is replaced at once, and the pick is the same on every device all day.
+- **Library.** The apps open on the Library, shortest first, each story with its picture. The Up Next widget draws a few unread stories at random each day, the same on every device, and tapping one opens it.
 - **A clean reader.** Articles are extracted to plain HTML that keeps their formatting: bold and italics, numbered lists, inline and block code, tables and image captions. Page chrome, breadcrumbs and repeated headlines are dropped. PDFs open as the PDF itself.
 - **X posts.** A post is saved with the same author's thread above it, as cards. An X Article is saved in full, with its images, videos, tables and embedded posts. A post that only points at a page is saved as that page, and a post with something to say about a link carries the linked page underneath.
 - **Videos.** A YouTube link is saved as a video with its title, channel and length. The Videos chip narrows a list to them, and the time range then picks by how long they run. They play on YouTube.

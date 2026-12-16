@@ -2,12 +2,12 @@ import SharedUI
 import SprigCore
 import SwiftUI
 
-/// Sidebar (Today, Library, Feed, Archive), the story list, and the reader.
+/// Sidebar (Library, Feed, Archive), the story list, and the reader.
 struct MacRootView: View {
     @EnvironmentObject private var engine: SyncEngine
     @Environment(\.openSettings) private var openSettings
-    /// The sidebar's choice: Today, where the app opens, or a place.
-    @State private var section: SidebarSection? = .today
+    /// The sidebar's choice; the app opens on the Library.
+    @State private var section: Location? = .inbox
     @State private var selectedID: Item.ID?
     @State private var items: [Item] = []
     @State private var isSearchFocused = false
@@ -19,11 +19,9 @@ struct MacRootView: View {
             sidebar
         } content: {
             Group {
-                if case let .place(location) = section {
+                if let location = section {
                     MacItemList(location: location, selection: $selectedID, items: $items, isSearchFocused: $isSearchFocused)
                         .id(location)
-                } else {
-                    MacTodayList(selection: $selectedID, items: $items)
                 }
             }
             .navigationSplitViewColumnWidth(min: 300, ideal: 360, max: 520)
@@ -40,12 +38,11 @@ struct MacRootView: View {
 
     private var sidebar: some View {
         List(selection: $section) {
-            Label("Today", systemImage: "sun.max").tag(SidebarSection.today)
-            SidebarRow(title: "Library", systemImage: "books.vertical", location: .inbox, countsUnread: false).tag(SidebarSection.place(.inbox))
+            SidebarRow(title: "Library", systemImage: "books.vertical", location: .inbox, countsUnread: false).tag(Location.inbox)
             SidebarRow(title: "Feed", systemImage: "dot.radiowaves.up.forward", location: .feed, countsUnread: true)
-                .tag(SidebarSection.place(.feed))
+                .tag(Location.feed)
             SidebarRow(title: "Archive", systemImage: "archivebox", location: .archive, countsUnread: false)
-                .tag(SidebarSection.place(.archive))
+                .tag(Location.archive)
         }
         .navigationSplitViewColumnWidth(min: 170, ideal: 190, max: 260)
         .toolbar(removing: .sidebarToggle)
@@ -111,11 +108,6 @@ struct MacRootView: View {
         let target = index + offset
         if items.indices.contains(target) { selectedID = items[target].id }
     }
-}
-
-enum SidebarSection: Hashable {
-    case today
-    case place(Location)
 }
 
 /// A sidebar entry, with a count of the stories you haven't finished where that means something.

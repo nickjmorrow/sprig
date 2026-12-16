@@ -129,3 +129,13 @@ private func picks(_ inbox: [Item], at date: Date = noon) -> [String] {
     tweet.title = "Ada Lane: "
     #expect(tweet.headline == "Ada Lane: ")
 }
+
+@Test func aStorySetAsideStaysOutUntilItsTimeIsUp() {
+    var setAside = item("aside")
+    setAside.snoozedUntil = noon.addingTimeInterval(86400)
+    var timeUp = item("timeUp")
+    timeUp.snoozedUntil = noon.addingTimeInterval(-60)
+    var finished = item("finished")
+    finished.progress = 1
+    #expect(picks([setAside, timeUp, finished]) == ["timeUp"])
+}

@@ -122,7 +122,6 @@ targets:
       - path: App/Lists/ItemRow.swift
       - path: App/Lists/StoryThumbnail.swift
       - path: App/Lists/ListFilters.swift
-      - path: App/Today/PickCard.swift
       - path: App/Lists/QueryChips.swift
       - path: App/Lists/UndoArchiveBar.swift
       - path: App/Settings/TopicsEditor.swift
