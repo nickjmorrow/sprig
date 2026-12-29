@@ -40,6 +40,7 @@ struct SettingsView: View {
                 Section {
                     NavigationLink("Topics") { TopicsEditor() }
                     NavigationLink("Feeds") { FeedsEditor() }
+                    SeasonIconsRow(appGroup: appGroupID).rowsInList()
                 }
             }
             .scrollContentBackground(.hidden)

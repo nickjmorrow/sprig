@@ -85,6 +85,7 @@ struct RootView: View {
             }
         }
         .onOpenURL(perform: open)
+        .followsLookIcons(appGroup: appGroupID)
     }
 
     /// Simulator runs can open on another tab, for screenshots: SIMCTL_CHILD_SPRIG_TAB=feed. The Library otherwise.
